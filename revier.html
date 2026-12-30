@@ -1,0 +1,2619 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5b3752">
+<meta name="description" content="Revier - Verhaltensbeobachtung bei zwei Hauskatzen">
+<title>Revier</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --page:#f6f1e9; --surface:#fffdfa; --surface-2:#f1ebe1; --surface-3:#e9e1d4;
+  --ink:#221e24; --ink-2:#6b6370; --ink-3:#8d8593;
+  --line:#e6ded2; --axis:#c3b8a8; --grid:#ece5da;
+  --accent:#5b3752; --accent-2:#7b5071; --on-accent:#fffdfa;
+  --ok:#0a7a1e; --warn:#b07400; --bad:#b4332b;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600;
+  --s5:#ee7fac; --s6:#008a17; --s7:#6a4ce2; --s8:#ec4647; --s9:#6b6370;
+  --e1:#e99a90; --e2:#dd6f63; --e3:#c9483c; --e4:#a82a21; --e5:#7a1a13;
+  --shadow:0 1px 2px rgba(34,30,36,.06), 0 6px 20px rgba(34,30,36,.06);
+  --ring:rgba(34,30,36,.10);
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme: dark;
+    --page:#0f0e11; --surface:#17161a; --surface-2:#211f26; --surface-3:#2a2832;
+    --ink:#efecf0; --ink-2:#9a93a0; --ink-3:#7e7786;
+    --line:#2c2a31; --axis:#474351; --grid:#232128;
+    --accent:#c99bbd; --accent-2:#a9749c; --on-accent:#17121a;
+    --ok:#53c556; --warn:#fbb315; --bad:#eb6263;
+    --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05;
+    --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263; --s9:#9a93a0;
+    --e1:#f5a99f; --e2:#e8796c; --e3:#d6554a; --e4:#b83a30; --e5:#8f251d;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 6px 20px rgba(0,0,0,.35);
+    --ring:rgba(255,255,255,.10);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --page:#0f0e11; --surface:#17161a; --surface-2:#211f26; --surface-3:#2a2832;
+  --ink:#efecf0; --ink-2:#9a93a0; --ink-3:#7e7786;
+  --line:#2c2a31; --axis:#474351; --grid:#232128;
+  --accent:#c99bbd; --accent-2:#a9749c; --on-accent:#17121a;
+  --ok:#53c556; --warn:#fbb315; --bad:#eb6263;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05;
+  --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263; --s9:#9a93a0;
+  --e1:#f5a99f; --e2:#e8796c; --e3:#d6554a; --e4:#b83a30; --e5:#8f251d;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 6px 20px rgba(0,0,0,.35);
+  --ring:rgba(255,255,255,.10);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--page); color:var(--ink);
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:15px; line-height:1.5;
+  -webkit-text-size-adjust:100%;
+  padding-bottom:calc(68px + env(safe-area-inset-bottom));
+}
+h1,h2,h3{font-family:Fraunces,Georgia,serif; font-weight:600; margin:0; line-height:1.2}
+h1{font-size:21px}
+h2{font-size:18px}
+h3{font-size:15px}
+button,input,select,textarea{font:inherit; color:inherit}
+button{cursor:pointer;background:none;border:none;padding:0}
+a{color:var(--accent-2)}
+
+/* container: no z-index (stacking-context gotcha) */
+.container{max-width:1100px;margin:0 auto;padding:0 14px}
+
+header.app{
+  position:sticky; top:0; background:var(--page);
+  border-bottom:1px solid var(--line);
+  padding-top:env(safe-area-inset-top);
+  z-index:140;
+}
+.hrow{display:flex;align-items:center;gap:10px;height:52px}
+.hrow h1{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;
+  border:1px solid var(--line);background:var(--surface);
+  border-radius:999px;padding:5px 10px;font-size:12px;color:var(--ink-2);
+  white-space:nowrap;
+}
+.chip .dot{width:8px;height:8px;border-radius:50%;background:var(--ink-3);flex:none}
+.chip.ok .dot{background:var(--ok)} .chip.warn .dot{background:var(--warn)} .chip.bad .dot{background:var(--bad)}
+.iconbtn{
+  width:38px;height:38px;border-radius:10px;border:1px solid var(--line);
+  background:var(--surface);display:inline-flex;align-items:center;justify-content:center;
+  font-size:17px;color:var(--ink);flex:none;
+}
+.iconbtn:active{background:var(--surface-2)}
+
+/* desktop tabs */
+.tabs{display:none;gap:4px;border-top:1px solid var(--line);padding:6px 0}
+.tabs button{
+  padding:8px 14px;border-radius:8px;font-size:14px;color:var(--ink-2);font-weight:500;
+}
+.tabs button[aria-current="true"]{background:var(--surface-3);color:var(--ink)}
+
+/* mobile bottom nav */
+nav.bottom{
+  position:fixed;left:0;right:0;bottom:0;z-index:150;
+  background:var(--surface);border-top:1px solid var(--line);
+  display:flex;padding-bottom:env(safe-area-inset-bottom);
+}
+nav.bottom button{
+  flex:1;padding:8px 2px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;
+  font-size:11px;color:var(--ink-3);font-weight:500;
+}
+nav.bottom button .ic{display:flex;align-items:center;justify-content:center;height:20px}
+nav.bottom button .ic svg{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav.bottom button[aria-current="true"]{color:var(--accent-2)}
+@media (min-width:761px){
+  nav.bottom{display:none}
+  .tabs{display:flex}
+  body{padding-bottom:40px}
+}
+
+main{padding-top:14px}
+.view{display:none}
+.view.active{display:block}
+
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  padding:14px;margin-bottom:12px;box-shadow:var(--shadow);
+}
+.card>h2,.card>h3{margin-bottom:4px}
+.card .sub{color:var(--ink-2);font-size:13px;margin-bottom:10px}
+.card .sub:last-child{margin-bottom:0}
+
+/* --- Erfassen --- */
+.bigbtn{
+  width:100%;background:var(--accent);color:var(--on-accent);
+  border-radius:16px;padding:22px 16px;text-align:left;
+  display:flex;align-items:center;gap:14px;box-shadow:var(--shadow);
+}
+.bigbtn .ic{flex:none;display:flex;align-items:center}
+.bigbtn .ic svg{width:30px;height:30px;display:block}
+.bigbtn .t{display:block;font-family:Fraunces,Georgia,serif;font-size:22px;font-weight:600;line-height:1.15}
+.bigbtn .d{display:block;font-size:12.5px;opacity:.85;margin-top:2px}
+.bigbtn:active{background:var(--accent-2)}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.quick button{
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:5px;
+  font-size:12.5px;font-weight:500;box-shadow:var(--shadow);
+}
+.quick button .ic{
+  width:24px;height:24px;border-radius:7px;display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;color:#fff;
+}
+.quick button:active{background:var(--surface-2)}
+.more{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+.more button{
+  background:var(--surface-2);border:1px solid var(--line);border-radius:10px;
+  padding:10px;font-size:13px;text-align:left;
+}
+.more button:active{background:var(--surface-3)}
+
+.status{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media (min-width:520px){.status{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--surface-2);border-radius:10px;padding:10px}
+.stat .l{font-size:11.5px;color:var(--ink-2);line-height:1.3}
+.stat .v{font-size:19px;font-weight:600;margin-top:3px;font-variant-numeric:tabular-nums}
+.stat .v small{font-size:12px;font-weight:500;color:var(--ink-2)}
+
+.pending{border-color:var(--e3)}
+.pending h3{color:var(--e3)}
+
+/* event rows */
+.ev{
+  display:flex;gap:10px;align-items:flex-start;padding:9px 0;
+  border-bottom:1px solid var(--line);
+}
+.ev:last-child{border-bottom:none}
+.ev .mk{
+  width:26px;height:26px;border-radius:8px;flex:none;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:600;color:#fff;
+}
+.ev .bd{flex:1;min-width:0}
+.ev .tl{display:block;font-size:13.5px;font-weight:500}
+.ev .ds{display:block;font-size:12.5px;color:var(--ink-2);word-break:break-word}
+.ev .tm{font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums;flex:none;text-align:right;white-space:nowrap}
+.ev .tm .who{display:block;font-size:10.5px}
+.ev.clickable{cursor:pointer}
+.ev.clickable:active{background:var(--surface-2)}
+
+/* forms */
+.fld{margin-bottom:14px}
+.fld>label,.fld>.lb{display:block;font-size:12.5px;font-weight:600;color:var(--ink-2);margin-bottom:5px}
+.fld input[type=text],.fld input[type=number],.fld input[type=datetime-local],.fld select,.fld textarea{
+  width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:10px;
+  background:var(--surface-2);
+}
+.fld textarea{min-height:76px;resize:vertical}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:2px solid var(--accent-2);outline-offset:-1px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{
+  border:1px solid var(--line);background:var(--surface-2);border-radius:999px;
+  padding:7px 12px;font-size:13px;
+}
+.chips button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.chips.esc button[aria-pressed="true"]{color:#fff;border-color:transparent}
+.chips.esc button[data-v="1"][aria-pressed="true"]{background:var(--e1);color:#0b0b0b}
+.chips.esc button[data-v="2"][aria-pressed="true"]{background:var(--e2);color:#0b0b0b}
+.chips.esc button[data-v="3"][aria-pressed="true"]{background:var(--e3)}
+.chips.esc button[data-v="4"][aria-pressed="true"]{background:var(--e4)}
+.chips.esc button[data-v="5"][aria-pressed="true"]{background:var(--e5)}
+.chips.esc{flex-direction:column;align-items:stretch}
+.chips.esc button{border-radius:10px;text-align:left}
+.dur{display:flex;gap:8px}
+.dur input{flex:1}
+.dur select{width:auto;flex:none}
+.sw{display:flex;align-items:center;gap:10px;padding:8px 0}
+.sw input{width:20px;height:20px;accent-color:var(--accent-2);flex:none}
+.sw label{font-size:14px;font-weight:500;color:var(--ink)}
+
+/* sheet / modal */
+.ovl{
+  position:fixed;inset:0;background:rgba(20,16,22,.45);
+  z-index:200;display:none;align-items:flex-end;justify-content:center;
+}
+.ovl.open{display:flex}
+@media (min-width:761px){.ovl{align-items:center}}
+.sheet{
+  background:var(--surface);width:100%;max-width:640px;max-height:92vh;
+  border-radius:18px 18px 0 0;display:flex;flex-direction:column;overflow:hidden;
+}
+@media (min-width:761px){.sheet{border-radius:16px;max-height:88vh}}
+.sheet header{
+  display:flex;align-items:center;gap:10px;padding:13px 14px;
+  border-bottom:1px solid var(--line);flex:none;
+}
+.sheet header h2{flex:1;min-width:0}
+.sheet .body{padding:14px;overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
+.sheet footer{
+  display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line);flex:none;
+  padding-bottom:calc(12px + env(safe-area-inset-bottom));
+}
+.btn{
+  padding:11px 16px;border-radius:10px;border:1px solid var(--line);
+  background:var(--surface-2);font-weight:500;font-size:14px;
+}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.btn.danger{color:var(--bad)}
+.btn.grow{flex:1}
+.btn:active{opacity:.85}
+.btn:disabled{opacity:.5}
+
+.menu{display:flex;flex-direction:column}
+.menu button{
+  text-align:left;padding:13px 4px;border-bottom:1px solid var(--line);font-size:14.5px;
+  display:flex;align-items:center;gap:10px;
+}
+.menu button:last-child{border-bottom:none}
+.menu button .ic{width:22px;text-align:center}
+.menu .meta{margin-top:12px;font-size:12px;color:var(--ink-3);text-align:center}
+
+.note{font-size:12.5px;color:var(--ink-2);background:var(--surface-2);border-radius:8px;padding:9px 11px}
+.warnbox{border-left:3px solid var(--warn);background:var(--surface-2);padding:9px 11px;border-radius:0 8px 8px 0;font-size:13px;margin-bottom:10px}
+
+/* charts */
+.chart{width:100%;display:block;overflow:visible;font-family:Inter,system-ui,sans-serif}
+.chart text{fill:var(--ink-2);font-size:11px}
+.chart .ttl{fill:var(--ink);font-size:12.5px;font-weight:600}
+.chart .gridline{stroke:var(--grid);stroke-width:1}
+.chart .baseline{stroke:var(--axis);stroke-width:1}
+.chart .refline{stroke:var(--ink-2);stroke-width:1.5;stroke-dasharray:6 4;fill:none}
+.chart .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.chart .dl{fill:var(--ink);font-size:11px;font-weight:600}
+.hit{fill:transparent;cursor:pointer}
+.tip{
+  position:fixed;z-index:300;pointer-events:none;
+  background:var(--surface);border:1px solid var(--line);border-radius:9px;
+  box-shadow:var(--shadow);padding:7px 10px;font-size:12.5px;max-width:260px;
+  display:none;color:var(--ink);
+}
+.tip.on{display:block}
+.tip b{font-weight:600}
+.tip .k{color:var(--ink-2)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:12px;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:9px;height:9px;border-radius:3px;display:inline-block;flex:none}
+.legend em{
+  width:16px;height:16px;border-radius:5px;display:inline-flex;align-items:center;
+  justify-content:center;font-size:9.5px;font-weight:700;color:#fff;font-style:normal;flex:none;
+}
+details.tbl{margin-top:8px}
+details.tbl summary{font-size:12.5px;color:var(--ink-2);cursor:pointer;padding:4px 0}
+details.tbl table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+details.tbl th,details.tbl td{text-align:left;padding:4px 8px 4px 0;border-bottom:1px solid var(--line)}
+details.tbl th{color:var(--ink-2);font-weight:600}
+details.tbl td.n{text-align:right;font-variant-numeric:tabular-nums}
+
+.daynav{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.daynav .mid{flex:1;min-width:0;text-align:center}
+.daynav .mid input{
+  width:100%;max-width:230px;padding:8px 10px;border:1px solid var(--line);
+  border-radius:9px;background:var(--surface);text-align:center;
+}
+.daynav .lbl{font-size:11.5px;color:var(--ink-2);margin-top:3px}
+.rangebar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;align-items:center}
+.rangebar select,.rangebar input[type=date]{
+  padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:var(--surface);font-size:13px;
+}
+.empty{text-align:center;color:var(--ink-3);padding:26px 10px;font-size:13.5px}
+
+/* print */
+@media print{
+  body{background:#fff;color:#000;padding:0;font-size:11pt}
+  header.app,nav.bottom,.tabs,.noprint,.ovl{display:none !important}
+  .container{max-width:none;padding:0}
+  .card{box-shadow:none;border:1px solid #ccc;break-inside:avoid;page-break-inside:avoid;background:#fff}
+  .view{display:none !important}
+  #v-bericht{display:block !important}
+  .chart text{fill:#333}
+  .chart .gridline{stroke:#ddd}
+  .chart .baseline{stroke:#999}
+  details.tbl{display:none}
+  .pagebreak{break-before:page;page-break-before:always}
+}
+</style>
+</head>
+<body>
+<header class="app">
+  <div class="container">
+    <div class="hrow">
+      <h1>Revier</h1>
+      <button class="chip" id="syncChip" title="Cloud-Status"><span class="dot"></span><span id="syncTxt">lokal</span></button>
+      <button class="iconbtn" id="btnPerson" title="Erfassende Person">A</button>
+      <button class="iconbtn" id="btnMenu" title="Menü" aria-label="Menü">&#9776;</button>
+    </div>
+    <div class="tabs" role="tablist">
+      <button data-view="erfassen" aria-current="true">Erfassen</button>
+      <button data-view="tag">Tag</button>
+      <button data-view="auswertung">Auswertung</button>
+      <button data-view="bericht">Bericht</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- ===== ERFASSEN ===== -->
+  <section class="view active" id="v-erfassen">
+    <button class="bigbtn" id="btnKonflikt">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg></span>
+      <span>
+        <span class="t">Konflikt jetzt</span>
+        <span class="d">Zeitstempel sofort sichern, Details danach</span>
+      </span>
+    </button>
+
+    <div class="quick">
+      <button data-new="FUETTERUNG"><span class="ic" style="background:var(--s4);color:#0b0b0b">F</span>Fütterung</button>
+      <button data-new="SPIEL"><span class="ic" style="background:var(--s3)">S</span>Spiel</button>
+      <button data-new="TOILETTENGANG"><span class="ic" style="background:var(--s1)">T</span>Toilette</button>
+    </div>
+    <div class="more">
+      <button data-new="RUECKZUG">Rückzug</button>
+      <button data-new="TRENNUNG">Trennung</button>
+      <button data-new="TOILETTENREINIGUNG">Toiletten gereinigt</button>
+      <button data-new="EXTERNES_EREIGNIS">Externes Ereignis</button>
+      <button data-new="BEOBACHTUNG" style="grid-column:1/-1">Freie Beobachtung</button>
+    </div>
+
+    <div class="card pending" id="cardPending" hidden>
+      <h3>Details nachtragen</h3>
+      <div class="sub">Zeitstempel sind gesichert, Details fehlen noch.</div>
+      <div id="pendingList"></div>
+    </div>
+
+    <div class="card">
+      <h3>Aktuelle Lage</h3>
+      <div class="sub">Abgeleitet aus den erfassten Ereignissen.</div>
+      <div class="status" id="statusGrid"></div>
+    </div>
+
+    <div class="card">
+      <h3>Zuletzt erfasst</h3>
+      <div id="recentList"></div>
+    </div>
+  </section>
+
+  <!-- ===== TAG ===== -->
+  <section class="view" id="v-tag">
+    <div class="daynav">
+      <button class="iconbtn" id="dayPrev" aria-label="Vorheriger Tag">&#8249;</button>
+      <div class="mid"><input type="date" id="dayPick"><div class="lbl" id="dayLabel"></div></div>
+      <button class="iconbtn" id="dayNext" aria-label="Nächster Tag">&#8250;</button>
+    </div>
+    <div class="card">
+      <h3>Zeitstrahl</h3>
+      <div class="sub">24 Stunden. Konflikte hervorgehoben.</div>
+      <div id="timelineWrap"></div>
+    </div>
+    <div class="card">
+      <h3>Tageskennzahlen</h3>
+      <div class="status" id="dayStats"></div>
+    </div>
+    <div class="card">
+      <h3>Ereignisse</h3>
+      <div id="dayList"></div>
+    </div>
+  </section>
+
+  <!-- ===== AUSWERTUNG ===== -->
+  <section class="view" id="v-auswertung">
+    <div class="rangebar">
+      <select id="rangeSel">
+        <option value="30">Letzte 30 Tage</option>
+        <option value="90">Letzte 90 Tage</option>
+        <option value="180">Letzte 180 Tage</option>
+        <option value="all" selected>Gesamter Zeitraum</option>
+        <option value="custom">Eigener Zeitraum</option>
+      </select>
+      <input type="date" id="rangeFrom" hidden>
+      <input type="date" id="rangeTo" hidden>
+    </div>
+    <div id="analysis"></div>
+  </section>
+
+  <!-- ===== BERICHT ===== -->
+  <section class="view" id="v-bericht">
+    <div class="card noprint">
+      <h3>Bericht für die Verhaltensberatung</h3>
+      <div class="sub">Zeitraum wählen, dann drucken oder als PDF sichern.</div>
+      <div class="rangebar">
+        <input type="date" id="repFrom">
+        <input type="date" id="repTo">
+        <button class="btn" id="repBuild">Aufbauen</button>
+        <button class="btn primary" id="repPrint">Drucken</button>
+      </div>
+    </div>
+    <div id="report"></div>
+  </section>
+
+</main>
+
+<nav class="bottom" role="tablist">
+  <button data-view="erfassen" aria-current="true"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3Z"/><path d="M14.5 6.5 17.5 9.5"/></svg></span>Erfassen</button>
+  <button data-view="tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3.5v3M16 3.5v3"/></svg></span>Tag</button>
+  <button data-view="auswertung"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4"/><path d="M4 20h16"/><path d="M8 20v-6M13 20V8M18 20v-9"/></svg></span>Auswertung</button>
+  <button data-view="bericht"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z"/><path d="M14 3.5V8h4"/><path d="M8.5 13h7M8.5 16.5h5"/></svg></span>Bericht</button>
+</nav>
+
+<!-- ===== Sheet: Ereignisformular ===== -->
+<div class="ovl" id="ovlForm" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+  <div class="sheet">
+    <header>
+      <h2 id="formTitle">Ereignis</h2>
+      <button class="iconbtn" id="formClose" aria-label="Schließen">&#10005;</button>
+    </header>
+    <div class="body" id="formBody"></div>
+    <footer>
+      <button class="btn danger" id="formDelete">Löschen</button>
+      <button class="btn primary grow" id="formSave">Speichern</button>
+    </footer>
+  </div>
+</div>
+
+<!-- ===== Sheet: Menü ===== -->
+<div class="ovl" id="ovlMenu" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+  <div class="sheet">
+    <header><h2 id="menuTitle">Menü</h2><button class="iconbtn" id="menuClose" aria-label="Schließen">&#10005;</button></header>
+    <div class="body">
+      <div class="menu">
+        <button id="mCloud"><span class="ic">&#9729;</span>Cloud-Synchronisation</button>
+        <button id="mSyncNow"><span class="ic">&#8635;</span>Jetzt synchronisieren</button>
+        <button id="mCsv"><span class="ic">&#128202;</span>CSV-Export</button>
+        <button id="mJson"><span class="ic">&#128190;</span>JSON-Backup sichern</button>
+        <button id="mImport"><span class="ic">&#128228;</span>JSON-Backup einlesen</button>
+        <button id="mTheme"><span class="ic">&#9681;</span>Darstellung: Automatisch</button>
+      </div>
+      <div class="meta">Revier <span id="verTxt"></span> &middot; <span id="cntTxt"></span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Sheet: Cloud ===== -->
+<div class="ovl" id="ovlCloud" role="dialog" aria-modal="true" aria-labelledby="cloudTitle">
+  <div class="sheet">
+    <header><h2 id="cloudTitle">Cloud-Synchronisation</h2><button class="iconbtn" id="cloudClose" aria-label="Schließen">&#10005;</button></header>
+    <div class="body">
+      <div class="note" style="margin-bottom:12px">Das Geheimnis wird nur auf diesem Gerät gespeichert und nie exportiert.</div>
+      <div class="fld">
+        <label for="cloudSecret">Zugangsschlüssel</label>
+        <div style="display:flex;gap:8px">
+          <input type="password" id="cloudSecret" autocomplete="off" spellcheck="false" placeholder="Bearer-Token">
+          <button class="btn" id="cloudEye" style="flex:none" aria-label="Anzeigen">&#128065;</button>
+        </div>
+      </div>
+      <div class="fld">
+        <label for="cloudPerson">Diese Person erfasst auf diesem Gerät</label>
+        <select id="cloudPerson"><option value="A">Person A</option><option value="B">Person B</option></select>
+      </div>
+      <div id="cloudInfo" class="note"></div>
+    </div>
+    <footer>
+      <button class="btn" id="cloudForget">Schlüssel löschen</button>
+      <button class="btn primary grow" id="cloudSave">Speichern &amp; synchronisieren</button>
+    </footer>
+  </div>
+</div>
+
+<!-- ===== Sheet: Import ===== -->
+<div class="ovl" id="ovlImport" role="dialog" aria-modal="true" aria-labelledby="impTitle">
+  <div class="sheet">
+    <header><h2 id="impTitle">Backup einlesen</h2><button class="iconbtn" id="impClose" aria-label="Schließen">&#10005;</button></header>
+    <div class="body">
+      <div class="warnbox">Ersetzen überschreibt alle Daten auf diesem Gerät. Zusammenführen ergänzt nur unbekannte Ereignisse.</div>
+      <div class="fld"><label for="impFile">JSON-Datei</label><input type="file" id="impFile" accept="application/json,.json"></div>
+      <div id="impInfo" class="note">Noch keine Datei gewählt.</div>
+    </div>
+    <footer>
+      <button class="btn grow" id="impMerge" disabled>Zusammenführen</button>
+      <button class="btn danger grow" id="impReplace" disabled>Ersetzen</button>
+    </footer>
+  </div>
+</div>
+
+<div class="tip" id="tip" role="status"></div>
+<script>
+"use strict";
+/* ============================================================
+   Revier - Verhaltensbeobachtung bei zwei Hauskatzen
+   Einzeldatei-PWA. Aller Zustand steht oben, Start nur ueber init().
+   ============================================================ */
+
+/* ---------- 1. Konstanten ---------- */
+const APP_VERSION = 'v1.0.0';
+const KV_BASE     = 'https://kv-store.neuzcore.workers.dev';
+const KV_PATH     = 'revier/data';
+const LS_DATA     = 'revier.data';
+const LS_SYNC     = 'revier.sync_v1';
+const LS_BASE     = 'revier.syncBase_v1';
+const LS_SECRET   = 'revier.secret';
+const LS_PERSON   = 'revier.person';
+const LS_LAST     = 'revier.lastUsed';
+const LS_THEME    = 'revier.theme';
+const SYNC_DEBOUNCE = 800;
+const KEEPALIVE_MAX = 60 * 1024;
+const MAX_RETRY   = 4;
+
+const CATS3 = [
+  {v:'Kater', l:'Kater'},
+  {v:'Katze', l:'Katze'},
+  {v:'beide', l:'beide'}
+];
+const CATS2 = [{v:'Kater', l:'Kater'}, {v:'Katze', l:'Katze'}];
+
+const ESK = [
+  {v:1, l:'Meiden / Ausweichen'},
+  {v:2, l:'Fauchen'},
+  {v:3, l:'tiefes Knurren'},
+  {v:4, l:'Verfolgung durch die Wohnung'},
+  {v:5, l:'Körperkontakt / Beißen'}
+];
+
+const TOILETTEN = [
+  {v:'Toilette 1', l:'Toilette 1'},
+  {v:'Toilette 2', l:'Toilette 2'},
+  {v:'Toilette 3', l:'Toilette 3'}
+];
+
+/* Ereignistypen: Reihenfolge bestimmt Menues und Legenden.
+   g = Buchstabe als zweiter Kanal neben der Farbe (Druck, Graustufen, Farbfehlsicht). */
+const TYPES = {
+  KONFLIKT:            {l:'Konflikt',            g:'K', cv:'--e3'},
+  FUETTERUNG:          {l:'Fütterung',           g:'F', cv:'--s4'},
+  SPIEL:               {l:'Spiel',               g:'S', cv:'--s3'},
+  TOILETTENGANG:       {l:'Toilettengang',       g:'T', cv:'--s1'},
+  RUECKZUG:            {l:'Rückzug',             g:'R', cv:'--s7'},
+  TRENNUNG:            {l:'Trennung',            g:'G', cv:'--s6'},
+  TOILETTENREINIGUNG:  {l:'Toilettenreinigung',  g:'P', cv:'--s5'},
+  EXTERNES_EREIGNIS:   {l:'Externes Ereignis',   g:'E', cv:'--s2'},
+  BEOBACHTUNG:         {l:'Beobachtung',         g:'B', cv:'--s9'}
+};
+const TYPE_ORDER = Object.keys(TYPES);
+
+/* Feldschema je Typ.
+   t: text | area | num | sel | multi | bool | cat | dur | esc | rate | dt
+   remember: letzter Wert wird vorbelegt
+   showIf(v): Feld nur sichtbar, wenn wahr */
+const SCHEMA = {
+  FUETTERUNG: [
+    {k:'katze', l:'Katze', t:'cat', opts:CATS3},
+    {k:'ort', l:'Ort', t:'text', remember:true},
+    {k:'art', l:'Art', t:'sel', remember:true, opts:[
+      {v:'Nassfutter', l:'Nassfutter'}, {v:'Trockenfutter', l:'Trockenfutter'},
+      {v:'Snack', l:'Snack'}, {v:'Fummelbrett', l:'Fummelbrett'}]},
+    {k:'gefressen', l:'Gefressen', t:'sel', opts:[
+      {v:'vollstaendig', l:'vollständig'}, {v:'teilweise', l:'teilweise'}, {v:'nicht', l:'nicht'}]}
+  ],
+  SPIEL: [
+    {k:'katze', l:'Katze', t:'cat', opts:CATS3},
+    {k:'dauerMinuten', l:'Dauer (Minuten)', t:'num', min:0, step:1},
+    {k:'intensitaet', l:'Intensität', t:'rate'},
+    {k:'spielzeug', l:'Spielzeug', t:'text', remember:true},
+    {k:'mitBeutefangAbgeschlossen', l:'Mit Beutefang abgeschlossen', t:'bool'},
+    {k:'futterDanach', l:'Futter danach', t:'bool'}
+  ],
+  KONFLIKT: [
+    {k:'dauerSek', l:'Dauer', t:'dur'},
+    {k:'raum', l:'Raum', t:'text', remember:true},
+    {k:'lage', l:'Lage', t:'multi', opts:[
+      {v:'Boden', l:'Boden'}, {v:'erhoeht', l:'erhöht'},
+      {v:'Sackgasse/Nische', l:'Sackgasse / Nische'}, {v:'nahe Toilette', l:'nahe Toilette'},
+      {v:'nahe Katzenklappe', l:'nahe Katzenklappe'}, {v:'nahe Futterplatz', l:'nahe Futterplatz'},
+      {v:'offene Flaeche', l:'offene Fläche'}]},
+    {k:'werWarZuerstDort', l:'Wer war zuerst dort', t:'sel', opts:[
+      {v:'Kater', l:'Kater'}, {v:'Katze', l:'Katze'},
+      {v:'beide gleichzeitig', l:'beide gleichzeitig'}, {v:'unklar', l:'unklar'}]},
+    {k:'werHatSichGenaehert', l:'Wer hat sich genähert', t:'sel', opts:[
+      {v:'Kater', l:'Kater'}, {v:'Katze', l:'Katze'},
+      {v:'keiner', l:'keiner'}, {v:'unklar', l:'unklar'}]},
+    {k:'startdistanzMeter', l:'Startdistanz (Meter, geschätzt)', t:'num', min:0, step:0.5},
+    {k:'vorzeichenKatze', l:'Vorzeichen bei der Katze', t:'multi', opts:[
+      {v:'Ducken', l:'Ducken'}, {v:'Ohren angelegt', l:'Ohren angelegt'},
+      {v:'Schwanz zuckt', l:'Schwanz zuckt'}, {v:'Erstarren', l:'Erstarren'},
+      {v:'geweitete Pupillen', l:'geweitete Pupillen'}, {v:'Weghuschen', l:'Weghuschen'},
+      {v:'keine erkennbar', l:'keine erkennbar'}, {v:'nicht beobachtet', l:'nicht beobachtet'}]},
+    {k:'verhaltenKater', l:'Verhalten des Katers', t:'multi', opts:[
+      {v:'Fixieren', l:'Fixieren'}, {v:'Anschleichen', l:'Anschleichen'},
+      {v:'Verfolgen', l:'Verfolgen'}, {v:'Pfotenschlag', l:'Pfotenschlag'},
+      {v:'Aufreiten', l:'Aufreiten'}, {v:'Spielaufforderung', l:'Spielaufforderung'},
+      {v:'nur vorbeigehen', l:'nur vorbeigehen'}, {v:'nicht beobachtet', l:'nicht beobachtet'}]},
+    {k:'eskalationsstufe', l:'Eskalationsstufe', t:'esc'},
+    {k:'beendetDurch', l:'Beendet durch', t:'sel', opts:[
+      {v:'von selbst', l:'von selbst'}, {v:'Flucht Katze', l:'Flucht der Katze'},
+      {v:'Flucht Kater', l:'Flucht des Katers'}, {v:'menschliches Eingreifen', l:'menschliches Eingreifen'}]},
+    {k:'menschlicheAktivitaet', l:'Menschliche Aktivität', t:'multi', opts:[
+      {v:'abwesend', l:'abwesend'}, {v:'schlafend', l:'schlafend'}, {v:'Essen', l:'Essen'},
+      {v:'am Rechner', l:'am Rechner'}, {v:'Haushalt', l:'Haushalt'},
+      {v:'mit einer Katze beschaeftigt', l:'mit einer Katze beschäftigt'},
+      {v:'im selben Raum anwesend', l:'im selben Raum anwesend'},
+      {v:'in anderem Raum', l:'in anderem Raum'}]},
+    {k:'welcheKatzeBeschaeftigt', l:'Welche Katze beschäftigt', t:'sel', opts:CATS2,
+      showIf:v => Array.isArray(v.menschlicheAktivitaet) && v.menschlicheAktivitaet.indexOf('mit einer Katze beschaeftigt') >= 0},
+    {k:'erholungszeitKatzeMinuten', l:'Erholungszeit der Katze (Minuten)', t:'num', min:0, step:1},
+    {k:'videoVorhanden', l:'Video vorhanden', t:'bool'},
+    {k:'videoReferenz', l:'Video-Referenz', t:'text', showIf:v => !!v.videoVorhanden}
+  ],
+  TOILETTENGANG: [
+    {k:'katze', l:'Katze', t:'cat', opts:CATS2},
+    {k:'ort', l:'Ort', t:'sel', opts:TOILETTEN.concat([{v:'ausserhalb', l:'außerhalb'}])},
+    {k:'ortAusserhalb', l:'Wo außerhalb', t:'text', showIf:v => v.ort === 'ausserhalb'},
+    {k:'art', l:'Art', t:'sel', opts:[
+      {v:'Urin', l:'Urin'}, {v:'Kot', l:'Kot'}, {v:'beides', l:'beides'},
+      {v:'Versuch ohne Ergebnis', l:'Versuch ohne Ergebnis'}]},
+    {k:'auffaelligkeiten', l:'Auffälligkeiten', t:'multi', opts:[
+      {v:'Pressen', l:'Pressen'}, {v:'Lautaeusserung', l:'Lautäußerung'},
+      {v:'ungewoehnlich lang', l:'ungewöhnlich lang'},
+      {v:'mehrfach kurz hintereinander', l:'mehrfach kurz hintereinander'},
+      {v:'Blut sichtbar', l:'Blut sichtbar'}, {v:'keine', l:'keine'}]}
+  ],
+  RUECKZUG: [
+    {k:'katze', l:'Katze', t:'cat', opts:CATS2},
+    {k:'wohin', l:'Wohin', t:'sel', opts:[
+      {v:'Rueckzugszimmer', l:'Rückzugszimmer'}, {v:'anderer Ort', l:'anderer Ort'}]},
+    {k:'wohinAnderer', l:'Welcher Ort', t:'text', showIf:v => v.wohin === 'anderer Ort'},
+    {k:'dauerMinuten', l:'Dauer (Minuten)', t:'num', min:0, step:1},
+    {k:'anlass', l:'Anlass', t:'sel', opts:[
+      {v:'freiwillig', l:'freiwillig'}, {v:'nach Konflikt', l:'nach Konflikt'}, {v:'unklar', l:'unklar'}]}
+  ],
+  TRENNUNG: [
+    {k:'ende', l:'Ende', t:'dt'},
+    {k:'grund', l:'Grund', t:'sel', opts:[
+      {v:'Nacht', l:'Nacht'}, {v:'ausser Haus', l:'außer Haus'},
+      {v:'gezielte Massnahme', l:'gezielte Maßnahme'}]},
+    {k:'bereiche', l:'Bereiche', t:'text', remember:true}
+  ],
+  TOILETTENREINIGUNG: [
+    {k:'welcheToiletten', l:'Welche Toiletten', t:'multi', opts:TOILETTEN}
+  ],
+  EXTERNES_EREIGNIS: [
+    {k:'art', l:'Art', t:'sel', opts:[
+      {v:'Besuch', l:'Besuch'}, {v:'Lautstaerke/Baustelle', l:'Lautstärke / Baustelle'},
+      {v:'Fremdkatze am Fenster', l:'Fremdkatze am Fenster'},
+      {v:'Umstellung in der Wohnung', l:'Umstellung in der Wohnung'},
+      {v:'Tierarztbesuch', l:'Tierarztbesuch'}, {v:'sonstiges', l:'sonstiges'}]},
+    {k:'beschreibung', l:'Beschreibung', t:'area'}
+  ],
+  BEOBACHTUNG: [
+    {k:'freitext', l:'Beobachtung', t:'area'}
+  ]
+};
+
+/* Pflichtangaben, damit ein Ereignis als vollstaendig gilt */
+const REQUIRED = {
+  KONFLIKT: ['eskalationsstufe'],
+  FUETTERUNG: ['katze'],
+  SPIEL: ['katze'],
+  TOILETTENGANG: ['katze', 'ort'],
+  RUECKZUG: ['katze'],
+  TRENNUNG: ['grund'],
+  TOILETTENREINIGUNG: ['welcheToiletten'],
+  EXTERNES_EREIGNIS: ['art'],
+  BEOBACHTUNG: ['freitext']
+};
+
+/* CSV-Spalten: Basis + Vereinigung aller Typfelder, feste Reihenfolge */
+const CSV_FIELDS = (function () {
+  const seen = Object.create(null), out = [];
+  TYPE_ORDER.forEach(function (t) {
+    (SCHEMA[t] || []).forEach(function (f) {
+      if (!seen[f.k]) { seen[f.k] = 1; out.push(f.k); }
+    });
+  });
+  return out;
+})();
+
+/* ---------- 2. Zustand ---------- */
+let DATA        = {version:1, events:[], deleted:[], rev:0, updatedAt:null};
+let syncMeta    = {rev:0, dirty:false};
+let secret      = '';
+let person      = 'A';
+let lastUsed    = {};
+let theme       = 'auto';
+let syncRunning = false;
+let syncQueued  = false;
+let syncTimer   = null;
+let syncState   = 'idle';
+let syncMsg     = 'lokal';
+let pendingCloud = null;        /* Cloud-Stand, der auf ein geschlossenes Formular wartet */
+let curView     = 'erfassen';
+let curDay      = '';
+let editId      = null;
+let editType    = null;
+let editVals    = {};
+let importDoc   = null;
+let reportRange = null;
+let tipEl       = null;
+
+/* ---------- 3. Hilfsfunktionen ---------- */
+function $(s, r) { return (r || document).querySelector(s); }
+function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function uid() {
+  return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9);
+}
+function eq(a, b) {
+  if (a === b) return true;
+  if (a == null || b == null) return a == null && b == null;
+  if (typeof a !== 'object' && typeof b !== 'object') return false;
+  try { return JSON.stringify(a) === JSON.stringify(b); } catch (e) { return false; }
+}
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+function dayKey(ts) {
+  const d = new Date(ts);
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+}
+function dayStart(key) {
+  const p = key.split('-');
+  return new Date(+p[0], +p[1] - 1, +p[2], 0, 0, 0, 0).getTime();
+}
+function fmtTime(ts) {
+  const d = new Date(ts);
+  return pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+function fmtDate(ts) {
+  const d = new Date(ts);
+  return pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear();
+}
+function fmtDateShort(ts) {
+  const d = new Date(ts);
+  return pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.';
+}
+const WD = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+function fmtDayLabel(key) {
+  const ts = dayStart(key), d = new Date(ts);
+  const today = dayKey(Date.now());
+  let pre = '';
+  if (key === today) pre = 'Heute, ';
+  else if (key === dayKey(Date.now() - 86400000)) pre = 'Gestern, ';
+  return pre + WD[d.getDay()].slice(0, 2) + ' ' + fmtDate(ts);
+}
+function toLocalInput(ts) {
+  const d = new Date(ts);
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+         'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+function fromLocalInput(s) {
+  if (!s) return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(s);
+  if (!m) return null;
+  return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], 0, 0).getTime();
+}
+function humanGap(ms) {
+  if (ms == null || !isFinite(ms)) return '–';
+  const min = Math.floor(ms / 60000);
+  if (min < 1) return 'gerade eben';
+  if (min < 60) return min + ' min';
+  const h = Math.floor(min / 60), r = min % 60;
+  if (h < 24) return h + ' h' + (r ? ' ' + r + ' min' : '');
+  const d = Math.floor(h / 24);
+  return d + ' Tg' + (h % 24 ? ' ' + (h % 24) + ' h' : '');
+}
+function typeColor(t) { return 'var(' + (TYPES[t] ? TYPES[t].cv : '--s9') + ')'; }
+function escColor(n) { return 'var(--e' + Math.min(5, Math.max(1, Math.round(n || 1))) + ')'; }
+function labelOf(type, key, val) {
+  const f = (SCHEMA[type] || []).filter(function (x) { return x.k === key; })[0];
+  if (!f || !f.opts) return val;
+  const o = f.opts.filter(function (x) { return String(x.v) === String(val); })[0];
+  return o ? o.l : val;
+}
+function num2(v) { return v == null ? '\u2013' : v.toFixed(2).replace('.', ','); }
+function sortEvents(list) {
+  return list.slice().sort(function (a, b) { return a.ts - b.ts || (a.id < b.id ? -1 : 1); });
+}
+
+/* ---------- 4. Lokale Speicherung ---------- */
+function lsGet(k, fb) {
+  try { const v = localStorage.getItem(k); return v == null ? fb : JSON.parse(v); }
+  catch (e) { return fb; }
+}
+function lsSet(k, v) {
+  try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* voll oder privat */ }
+}
+function loadLocal() {
+  const d = lsGet(LS_DATA, null);
+  if (d && Array.isArray(d.events)) {
+    DATA = {
+      version: d.version || 1,
+      events: d.events,
+      deleted: Array.isArray(d.deleted) ? d.deleted : [],
+      rev: d.rev || 0,
+      updatedAt: d.updatedAt || null
+    };
+  }
+  syncMeta = lsGet(LS_SYNC, {rev:0, dirty:false}) || {rev:0, dirty:false};
+  if (typeof syncMeta.rev !== 'number') syncMeta.rev = 0;
+  secret   = lsGet(LS_SECRET, '') || '';
+  person   = lsGet(LS_PERSON, 'A') || 'A';
+  lastUsed = lsGet(LS_LAST, {}) || {};
+  theme    = lsGet(LS_THEME, 'auto') || 'auto';
+}
+function persist() {
+  DATA.updatedAt = new Date().toISOString();
+  lsSet(LS_DATA, DATA);
+}
+function markDirty() {
+  syncMeta.dirty = true;
+  lsSet(LS_SYNC, syncMeta);
+}
+function getBase() { return lsGet(LS_BASE, null); }
+function setBase(d) {
+  lsSet(LS_BASE, {events: d.events, deleted: d.deleted || [], rev: d.rev || 0, updatedAt: d.updatedAt || null});
+}
+
+/* save(): lokal sichern, dirty setzen, Upload verzoegert */
+function save() {
+  persist();
+  markDirty();
+  renderAll();
+  if (syncTimer) clearTimeout(syncTimer);
+  syncTimer = setTimeout(function () { syncTimer = null; sync('nach Speichern'); }, SYNC_DEBOUNCE);
+}
+
+/* ---------- 5. Cloud-Synchronisation (Projektstandard v1.8.0) ---------- */
+function setSync(state, msg) {
+  syncState = state; syncMsg = msg;
+  const chip = $('#syncChip'), txt = $('#syncTxt');
+  if (!chip || !txt) return;
+  chip.className = 'chip' + (state === 'ok' ? ' ok' : state === 'busy' ? ' warn' : state === 'err' ? ' bad' : '');
+  txt.textContent = msg;
+}
+function kvUrl(expect) {
+  return KV_BASE + '/' + KV_PATH + (expect == null ? '' : '?expect=' + encodeURIComponent(expect));
+}
+function kvHeaders() {
+  return {'Authorization': 'Bearer ' + secret, 'Content-Type': 'application/json'};
+}
+function payload() {
+  return {
+    version: DATA.version || 1,
+    events: DATA.events,
+    deleted: DATA.deleted || [],
+    rev: (syncMeta.rev || 0) + 1,
+    updatedAt: new Date().toISOString()
+  };
+}
+
+async function cloudGet() {
+  const r = await fetch(kvUrl(), {headers: kvHeaders(), cache: 'no-store'});
+  if (r.status === 404) return {version:1, events:[], deleted:[], rev:0, updatedAt:null};
+  if (r.status === 401) throw new Error('auth');
+  if (!r.ok) throw new Error('http ' + r.status);
+  const d = await r.json();
+  if (!d || !Array.isArray(d.events)) return {version:1, events:[], deleted:[], rev:0, updatedAt:null};
+  d.deleted = Array.isArray(d.deleted) ? d.deleted : [];
+  d.rev = d.rev || 0;
+  return d;
+}
+async function cloudPut(body, expect) {
+  const r = await fetch(kvUrl(expect), {
+    method: 'PUT', headers: kvHeaders(), body: JSON.stringify(body)
+  });
+  if (r.status === 409) {
+    let info = {};
+    try { info = await r.json(); } catch (e) { /* egal */ }
+    return {conflict: true, rev: info.rev || 0};
+  }
+  if (r.status === 401) throw new Error('auth');
+  if (!r.ok) throw new Error('http ' + r.status);
+  return {conflict: false};
+}
+
+/* Veralteter KV-Stand: kleinere rev und kein neueres updatedAt */
+function isStale(cloud) {
+  if ((cloud.rev || 0) >= (syncMeta.rev || 0)) return false;
+  const cu = cloud.updatedAt ? Date.parse(cloud.updatedAt) : 0;
+  const lu = DATA.updatedAt ? Date.parse(DATA.updatedAt) : 0;
+  return !(cu > lu);
+}
+
+function delMap(list) {
+  const m = Object.create(null);
+  (list || []).forEach(function (d) {
+    const id = typeof d === 'string' ? d : d.id;
+    const t  = typeof d === 'string' ? 0 : (d.t || 0);
+    if (!(id in m) || t > m[id]) m[id] = t;
+  });
+  return m;
+}
+function evMap(list) {
+  const m = Object.create(null);
+  (list || []).forEach(function (e) { if (e && e.id) m[e.id] = e; });
+  return m;
+}
+
+/* Drei-Wege-Merge pro Ereignis gegen die Basis.
+   Nur eine Seite geaendert -> diese gewinnt. Beide verschieden -> lokal gewinnt.
+   Aenderung schlaegt Loeschung. Gleiche ID beidseitig neu -> beide behalten. */
+function mergeData(base, local, cloud) {
+  const b = base || {events: [], deleted: []};
+  const bE = evMap(b.events), lE = evMap(local.events), cE = evMap(cloud.events);
+  const bD = delMap(b.deleted), lD = delMap(local.deleted), cD = delMap(cloud.deleted);
+  const ids = Object.create(null);
+  [bE, lE, cE, bD, lD, cD].forEach(function (m) { Object.keys(m).forEach(function (id) { ids[id] = 1; }); });
+
+  const outEv = [], outDel = [];
+  let conflicts = 0, renamed = 0;
+
+  Object.keys(ids).forEach(function (id) {
+    const be = bE[id], le = lE[id], ce = cE[id];
+    const ld = lD[id], cd = cD[id];
+    const inBase = !!be;
+
+    /* Loeschungen: Aenderung schlaegt Loeschung */
+    if (ld != null && !le) {
+      if (ce && (ce._m || 0) > ld) { outEv.push(clone(ce)); return; }
+      outDel.push({id: id, t: ld}); return;
+    }
+    if (cd != null && !ce) {
+      if (le && (le._m || 0) > cd) { outEv.push(clone(le)); return; }
+      outDel.push({id: id, t: cd}); return;
+    }
+    if (ld != null && cd != null && !le && !ce) { outDel.push({id: id, t: Math.max(ld, cd)}); return; }
+
+    if (le && !ce) {
+      /* nur lokal: neu angelegt oder von der Cloud noch nicht gesehen */
+      if (inBase && !cd) { outEv.push(clone(le)); return; }
+      outEv.push(clone(le)); return;
+    }
+    if (!le && ce) { outEv.push(clone(ce)); return; }
+    if (!le && !ce) return;
+
+    /* beidseitig neu angelegt, gleiche ID, unterschiedlicher Inhalt -> beide behalten */
+    if (!inBase && !eq(le, ce)) {
+      const copy = clone(le);
+      copy.id = uid();
+      renamed++;
+      outEv.push(clone(ce));
+      outEv.push(copy);
+      return;
+    }
+
+    /* Feldweiser Merge gegen die Basis */
+    const keys = Object.create(null);
+    [be || {}, le, ce].forEach(function (o) { Object.keys(o).forEach(function (k) { keys[k] = 1; }); });
+    const res = {};
+    Object.keys(keys).forEach(function (k) {
+      if (k === 'id') { res.id = id; return; }
+      const bv = be ? be[k] : undefined, lv = le[k], cv = ce[k];
+      if (eq(lv, cv)) { if (lv !== undefined) res[k] = clone(lv); return; }
+      const lChanged = !eq(lv, bv), cChanged = !eq(cv, bv);
+      let pick;
+      if (lChanged && !cChanged) pick = lv;
+      else if (cChanged && !lChanged) pick = cv;
+      else { pick = lv; conflicts++; }
+      if (pick !== undefined) res[k] = clone(pick);
+    });
+    outEv.push(res);
+  });
+
+  return {
+    merged: {
+      version: local.version || 1,
+      events: sortEvents(outEv),
+      deleted: outDel,
+      rev: local.rev || 0,
+      updatedAt: local.updatedAt
+    },
+    conflicts: conflicts,
+    renamed: renamed
+  };
+}
+
+function applyState(next, newRev) {
+  DATA.version = next.version || 1;
+  DATA.events  = next.events;
+  DATA.deleted = next.deleted || [];
+  DATA.rev     = newRev;
+  DATA.updatedAt = new Date().toISOString();
+  syncMeta.rev = newRev;
+  lsSet(LS_DATA, DATA);
+  lsSet(LS_SYNC, syncMeta);
+  setBase(DATA);
+}
+
+function formOpen() { const o = $('#ovlForm'); return !!o && o.classList.contains('open'); }
+
+async function sync(reason) {
+  if (!secret) { setSync('idle', 'lokal'); return; }
+  if (syncRunning) { syncQueued = true; return; }
+  syncRunning = true;
+  setSync('busy', 'Sync …');
+  try {
+    let tries = 0;
+    for (;;) {
+      tries++;
+      const cloud = await cloudGet();
+
+      if (isStale(cloud)) { setSync('ok', 'aktuell'); break; }
+
+      if (!syncMeta.dirty) {
+        /* Nichts Eigenes offen: Cloud still uebernehmen */
+        if ((cloud.rev || 0) !== (syncMeta.rev || 0) || !eq(cloud.events, DATA.events)) {
+          if (formOpen()) { pendingCloud = cloud; setSync('ok', 'wartet'); break; }
+          applyState({version: cloud.version, events: sortEvents(cloud.events), deleted: cloud.deleted},
+                     cloud.rev || 0);
+          renderAll();
+        } else {
+          syncMeta.rev = cloud.rev || 0; lsSet(LS_SYNC, syncMeta); setBase(DATA);
+        }
+        setSync('ok', 'aktuell');
+        break;
+      }
+
+      /* Eigene Aenderungen offen */
+      const base = getBase();
+      let next = {version: DATA.version, events: DATA.events, deleted: DATA.deleted, rev: DATA.rev, updatedAt: DATA.updatedAt};
+      let info = {conflicts: 0, renamed: 0};
+      const cloudMoved = !base || (cloud.rev || 0) !== (base.rev || 0) || !eq(cloud.events, base.events);
+      if (cloudMoved) {
+        const m = mergeData(base, DATA, cloud);
+        next = m.merged; info = m;
+      }
+
+      const body = {
+        version: next.version || 1,
+        events: next.events,
+        deleted: next.deleted || [],
+        rev: (cloud.rev || 0) + 1,
+        updatedAt: new Date().toISOString()
+      };
+      const put = await cloudPut(body, cloud.rev || 0);
+      if (put.conflict) {
+        if (tries >= MAX_RETRY) { setSync('err', 'Konflikt'); break; }
+        continue;
+      }
+      DATA.events = body.events; DATA.deleted = body.deleted;
+      syncMeta.dirty = false;
+      applyState(body, body.rev);
+      renderAll();
+      setSync('ok', info.conflicts ? 'Sync, ' + info.conflicts + ' Konflikt(e) lokal bevorzugt' : 'aktuell');
+      break;
+    }
+  } catch (e) {
+    if (e && e.message === 'auth') setSync('err', 'Schlüssel falsch');
+    else if (!navigator.onLine) setSync('idle', 'offline');
+    else setSync('err', 'Sync-Fehler');
+  } finally {
+    syncRunning = false;
+    if (syncQueued) { syncQueued = false; setTimeout(function () { sync('nachgeholt'); }, 50); }
+  }
+}
+
+/* Sofort-Upload beim Verlassen der Seite */
+function flush() {
+  if (!secret || !syncMeta.dirty) return;
+  const body = JSON.stringify(payload());
+  if (body.length >= KEEPALIVE_MAX) return;   /* bleibt dirty, naechster Start holt es nach */
+  try {
+    fetch(kvUrl(syncMeta.rev || 0), {
+      method: 'PUT', headers: kvHeaders(), body: body, keepalive: true
+    }).catch(function () {});
+  } catch (e) { /* bleibt dirty */ }
+}
+
+/* ---------- 6. Abgeleitete Felder (zur Laufzeit, nicht gespeichert) ---------- */
+function eventsSorted() { return sortEvents(DATA.events); }
+
+function matchesCat(e, cat) {
+  return e.katze === cat || e.katze === 'beide';
+}
+function lastBefore(typ, ts, pred) {
+  const list = DATA.events;
+  let best = null;
+  for (let i = 0; i < list.length; i++) {
+    const e = list[i];
+    if (e.typ !== typ || e.ts > ts) continue;
+    if (pred && !pred(e)) continue;
+    if (!best || e.ts > best.ts) best = e;
+  }
+  return best;
+}
+function zeitSeitLetztemSpiel(cat, ts) {
+  const e = lastBefore('SPIEL', ts, function (x) { return matchesCat(x, cat); });
+  return e ? ts - e.ts : null;
+}
+function zeitSeitLetzterFuetterung(cat, ts) {
+  const e = lastBefore('FUETTERUNG', ts, function (x) { return matchesCat(x, cat); });
+  return e ? ts - e.ts : null;
+}
+function zeitSeitLetzterToilettenreinigung(ts) {
+  const e = lastBefore('TOILETTENREINIGUNG', ts);
+  return e ? ts - e.ts : null;
+}
+function anzahlSpieleinheitenAmTagBisDahin(ts) {
+  const d0 = dayStart(dayKey(ts));
+  return DATA.events.filter(function (e) {
+    return e.typ === 'SPIEL' && e.ts >= d0 && e.ts <= ts;
+  }).length;
+}
+function warAnDemTagGetrennt(key) {
+  const d0 = dayStart(key), d1 = d0 + 86400000;
+  return DATA.events.some(function (e) {
+    if (e.typ !== 'TRENNUNG') return false;
+    const a = e.ts, b = e.ende ? e.ende : a;
+    return a < d1 && b >= d0;
+  });
+}
+function derivedFor(ts) {
+  return {
+    spielKater: zeitSeitLetztemSpiel('Kater', ts),
+    spielKatze: zeitSeitLetztemSpiel('Katze', ts),
+    futterKater: zeitSeitLetzterFuetterung('Kater', ts),
+    futterKatze: zeitSeitLetzterFuetterung('Katze', ts),
+    reinigung: zeitSeitLetzterToilettenreinigung(ts),
+    spieleHeute: anzahlSpieleinheitenAmTagBisDahin(ts),
+    getrennt: warAnDemTagGetrennt(dayKey(ts))
+  };
+}
+
+/* ---------- 7. Ereignisse anlegen, aendern, loeschen ---------- */
+function isComplete(e) {
+  const req = REQUIRED[e.typ] || [];
+  for (let i = 0; i < req.length; i++) {
+    const v = e[req[i]];
+    if (v == null || v === '' || (Array.isArray(v) && v.length === 0)) return false;
+  }
+  return true;
+}
+function getEvent(id) {
+  return DATA.events.filter(function (e) { return e.id === id; })[0] || null;
+}
+function createEvent(typ, ts) {
+  const e = {id: uid(), ts: ts || Date.now(), typ: typ, erfasstVon: person, notiz: '', _m: Date.now()};
+  (SCHEMA[typ] || []).forEach(function (f) {
+    if (f.remember && lastUsed[typ + '.' + f.k] != null) e[f.k] = lastUsed[typ + '.' + f.k];
+    if (f.t === 'multi' && e[f.k] == null) e[f.k] = [];
+  });
+  DATA.events.push(e);
+  return e;
+}
+function rememberValues(e) {
+  (SCHEMA[e.typ] || []).forEach(function (f) {
+    if (f.remember && e[f.k] != null && e[f.k] !== '') lastUsed[e.typ + '.' + f.k] = e[f.k];
+  });
+  lsSet(LS_LAST, lastUsed);
+}
+function deleteEvent(id) {
+  DATA.events = DATA.events.filter(function (e) { return e.id !== id; });
+  DATA.deleted = (DATA.deleted || []).filter(function (d) { return (d.id || d) !== id; });
+  DATA.deleted.push({id: id, t: Date.now()});
+  save();
+}
+
+/* ---------- 8. Formular ---------- */
+function fieldVisible(f, vals) { return !f.showIf || !!f.showIf(vals); }
+
+function renderField(f, vals) {
+  const v = vals[f.k];
+  const id = 'f_' + f.k;
+  let inner = '';
+  if (f.t === 'text') {
+    inner = '<input type="text" id="' + id + '" data-k="' + esc(f.k) + '" value="' + esc(v == null ? '' : v) + '">';
+  } else if (f.t === 'area') {
+    inner = '<textarea id="' + id + '" data-k="' + esc(f.k) + '">' + esc(v == null ? '' : v) + '</textarea>';
+  } else if (f.t === 'num') {
+    inner = '<input type="number" inputmode="decimal" id="' + id + '" data-k="' + esc(f.k) + '"' +
+            (f.min != null ? ' min="' + f.min + '"' : '') + (f.step ? ' step="' + f.step + '"' : '') +
+            ' value="' + (v == null ? '' : esc(v)) + '">';
+  } else if (f.t === 'dt') {
+    inner = '<input type="datetime-local" id="' + id + '" data-k="' + esc(f.k) + '" value="' +
+            (v ? toLocalInput(v) : '') + '">';
+  } else if (f.t === 'sel' || f.t === 'cat') {
+    inner = '<select id="' + id + '" data-k="' + esc(f.k) + '"><option value="">–</option>' +
+      f.opts.map(function (o) {
+        return '<option value="' + esc(o.v) + '"' + (String(v) === String(o.v) ? ' selected' : '') + '>' + esc(o.l) + '</option>';
+      }).join('') + '</select>';
+  } else if (f.t === 'multi') {
+    const arr = Array.isArray(v) ? v : [];
+    inner = '<div class="chips" data-multi="' + esc(f.k) + '">' + f.opts.map(function (o) {
+      return '<button type="button" data-v="' + esc(o.v) + '" aria-pressed="' +
+             (arr.indexOf(o.v) >= 0 ? 'true' : 'false') + '">' + esc(o.l) + '</button>';
+    }).join('') + '</div>';
+  } else if (f.t === 'bool') {
+    return '<div class="fld"><div class="sw"><input type="checkbox" id="' + id + '" data-k="' + esc(f.k) + '"' +
+           (v ? ' checked' : '') + '><label for="' + id + '">' + esc(f.l) + '</label></div></div>';
+  } else if (f.t === 'rate') {
+    inner = '<div class="chips" data-single="' + esc(f.k) + '">' + [1,2,3,4,5].map(function (n) {
+      return '<button type="button" data-v="' + n + '" aria-pressed="' + (+v === n ? 'true' : 'false') + '">' + n + '</button>';
+    }).join('') + '</div>';
+  } else if (f.t === 'esc') {
+    inner = '<div class="chips esc" data-single="' + esc(f.k) + '">' + ESK.map(function (o) {
+      return '<button type="button" data-v="' + o.v + '" aria-pressed="' + (+v === o.v ? 'true' : 'false') + '">' +
+             '<strong>' + o.v + '</strong> &nbsp;' + esc(o.l) + '</button>';
+    }).join('') + '</div>';
+  } else if (f.t === 'dur') {
+    const unit = (v != null && v >= 60 && v % 60 === 0) ? 'min' : 's';
+    const shown = v == null ? '' : (unit === 'min' ? v / 60 : v);
+    inner = '<div class="dur"><input type="number" inputmode="decimal" min="0" step="1" id="' + id +
+            '" data-dur="' + esc(f.k) + '" value="' + esc(shown) + '">' +
+            '<select data-durunit="' + esc(f.k) + '">' +
+            '<option value="s"' + (unit === 's' ? ' selected' : '') + '>Sekunden</option>' +
+            '<option value="min"' + (unit === 'min' ? ' selected' : '') + '>Minuten</option></select></div>';
+  }
+  return '<div class="fld" data-fld="' + esc(f.k) + '"><label for="' + id + '">' + esc(f.l) + '</label>' + inner + '</div>';
+}
+
+function buildForm() {
+  const body = $('#formBody');
+  const e = editVals;
+  const t = editType;
+  let h = '';
+  h += '<div class="fld"><label for="f_ts">Zeitstempel</label>' +
+       '<input type="datetime-local" id="f_ts" value="' + toLocalInput(e.ts) + '"></div>';
+  (SCHEMA[t] || []).forEach(function (f) {
+    if (!fieldVisible(f, e)) return;
+    h += renderField(f, e);
+  });
+  h += '<div class="fld"><label for="f_notiz">Notiz</label><textarea id="f_notiz" data-k="notiz">' +
+       esc(e.notiz || '') + '</textarea></div>';
+  h += '<div class="fld"><label for="f_von">Erfasst von</label><select id="f_von" data-k="erfasstVon">' +
+       '<option value="A"' + (e.erfasstVon === 'A' ? ' selected' : '') + '>Person A</option>' +
+       '<option value="B"' + (e.erfasstVon === 'B' ? ' selected' : '') + '>Person B</option></select></div>';
+
+  const d = derivedFor(e.ts);
+  h += '<div class="note">Zum Zeitpunkt des Ereignisses: letztes Spiel Kater ' + esc(humanGap(d.spielKater)) +
+       ', Katze ' + esc(humanGap(d.spielKatze)) + ' &middot; letzte Fütterung Kater ' + esc(humanGap(d.futterKater)) +
+       ', Katze ' + esc(humanGap(d.futterKatze)) + ' &middot; Toiletten gereinigt vor ' + esc(humanGap(d.reinigung)) +
+       ' &middot; Spieleinheiten an dem Tag bis dahin: ' + d.spieleHeute +
+       ' &middot; an dem Tag getrennt: ' + (d.getrennt ? 'ja' : 'nein') + '</div>';
+  body.innerHTML = h;
+  wireForm();
+}
+
+/* datetime-local kennt nur Minuten. Wurde das Feld nicht angefasst, bleibt der
+   urspruengliche Zeitstempel samt Sekunden erhalten - sonst verschoebe ein reines
+   Nachtragen von Details den gesicherten Konfliktzeitpunkt. */
+function readDateField(el, current) {
+  if (current != null && el.value === toLocalInput(current)) return current;
+  return fromLocalInput(el.value);
+}
+
+function collectForm() {
+  const body = $('#formBody');
+  const tsEl = $('#f_ts', body);
+  const ts = readDateField(tsEl, editVals.ts);
+  if (ts) editVals.ts = ts;
+  $$('[data-k]', body).forEach(function (el) {
+    const k = el.getAttribute('data-k');
+    if (el.type === 'checkbox') editVals[k] = el.checked;
+    else if (el.type === 'number') editVals[k] = el.value === '' ? null : parseFloat(el.value);
+    else if (el.type === 'datetime-local') editVals[k] = readDateField(el, editVals[k]);
+    else editVals[k] = el.value;
+  });
+  $$('[data-dur]', body).forEach(function (el) {
+    const k = el.getAttribute('data-dur');
+    const unitEl = $('[data-durunit="' + k + '"]', body);
+    const unit = unitEl ? unitEl.value : 's';
+    editVals[k] = el.value === '' ? null : Math.round(parseFloat(el.value) * (unit === 'min' ? 60 : 1));
+  });
+}
+
+function wireForm() {
+  const body = $('#formBody');
+  $$('[data-multi]', body).forEach(function (box) {
+    const k = box.getAttribute('data-multi');
+    box.addEventListener('click', function (ev) {
+      const b = ev.target.closest('button[data-v]');
+      if (!b) return;
+      const v = b.getAttribute('data-v');
+      let arr = Array.isArray(editVals[k]) ? editVals[k].slice() : [];
+      const i = arr.indexOf(v);
+      if (i >= 0) arr.splice(i, 1); else arr.push(v);
+      collectForm();
+      editVals[k] = arr;
+      buildForm();
+    });
+  });
+  $$('[data-single]', body).forEach(function (box) {
+    const k = box.getAttribute('data-single');
+    box.addEventListener('click', function (ev) {
+      const b = ev.target.closest('button[data-v]');
+      if (!b) return;
+      const v = +b.getAttribute('data-v');
+      collectForm();
+      editVals[k] = (editVals[k] === v) ? null : v;
+      buildForm();
+    });
+  });
+  $$('select[data-k], input[type=checkbox][data-k]', body).forEach(function (el) {
+    el.addEventListener('change', function () {
+      const before = JSON.stringify(Object.keys(editVals).sort());
+      collectForm();
+      /* Sichtbarkeit abhaengiger Felder kann sich geaendert haben */
+      const vis = (SCHEMA[editType] || []).filter(function (f) { return f.showIf; });
+      if (vis.length) buildForm(); else if (before !== JSON.stringify(Object.keys(editVals).sort())) buildForm();
+    });
+  });
+}
+
+function openForm(id) {
+  const e = getEvent(id);
+  if (!e) return;
+  editId = id; editType = e.typ; editVals = clone(e);
+  $('#formTitle').textContent = TYPES[e.typ].l + ' · ' + fmtDateShort(e.ts) + ' ' + fmtTime(e.ts);
+  buildForm();
+  $('#ovlForm').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeForm(saveIt) {
+  const ovl = $('#ovlForm');
+  if (saveIt && editId) {
+    collectForm();
+    const e = getEvent(editId);
+    if (e) {
+      Object.keys(editVals).forEach(function (k) { e[k] = editVals[k]; });
+      e._m = Date.now();
+      rememberValues(e);
+      save();
+    }
+  }
+  ovl.classList.remove('open');
+  document.body.style.overflow = '';
+  editId = null; editType = null; editVals = {};
+  if (pendingCloud) {
+    const c = pendingCloud; pendingCloud = null;
+    if (!syncMeta.dirty) {
+      applyState({version: c.version, events: sortEvents(c.events), deleted: c.deleted}, c.rev || 0);
+    }
+    renderAll();
+    sync('nach Formular');
+  } else {
+    renderAll();
+  }
+}
+function newEvent(typ, openIt) {
+  const e = createEvent(typ, Date.now());
+  save();
+  if (openIt !== false) openForm(e.id);
+  return e;
+}
+
+/* ---------- 9. Darstellung: Ereigniszeilen ---------- */
+function joinList(a) { return Array.isArray(a) ? a.join(', ') : (a || ''); }
+
+function summaryOf(e) {
+  const p = [];
+  switch (e.typ) {
+    case 'KONFLIKT':
+      if (e.eskalationsstufe) p.push('Stufe ' + e.eskalationsstufe + ' · ' + labelOf('KONFLIKT', 'eskalationsstufe', e.eskalationsstufe));
+      if (e.raum) p.push(e.raum);
+      if (e.dauerSek != null) p.push(e.dauerSek >= 60 ? Math.round(e.dauerSek / 60) + ' min' : e.dauerSek + ' s');
+      if (e.beendetDurch) p.push('beendet: ' + labelOf('KONFLIKT', 'beendetDurch', e.beendetDurch));
+      break;
+    case 'FUETTERUNG':
+      if (e.katze) p.push(e.katze);
+      if (e.art) p.push(e.art);
+      if (e.gefressen) p.push('gefressen: ' + labelOf('FUETTERUNG', 'gefressen', e.gefressen));
+      if (e.ort) p.push(e.ort);
+      break;
+    case 'SPIEL':
+      if (e.katze) p.push(e.katze);
+      if (e.dauerMinuten != null) p.push(e.dauerMinuten + ' min');
+      if (e.intensitaet) p.push('Intensität ' + e.intensitaet);
+      if (e.spielzeug) p.push(e.spielzeug);
+      if (e.mitBeutefangAbgeschlossen) p.push('mit Beutefang');
+      break;
+    case 'TOILETTENGANG':
+      if (e.katze) p.push(e.katze);
+      p.push(e.ort === 'ausserhalb' ? ('außerhalb' + (e.ortAusserhalb ? ': ' + e.ortAusserhalb : '')) : (e.ort || ''));
+      if (e.art) p.push(e.art);
+      if (Array.isArray(e.auffaelligkeiten) && e.auffaelligkeiten.length && e.auffaelligkeiten[0] !== 'keine')
+        p.push(e.auffaelligkeiten.map(function (v) { return labelOf('TOILETTENGANG', 'auffaelligkeiten', v); }).join(', '));
+      break;
+    case 'RUECKZUG':
+      if (e.katze) p.push(e.katze);
+      p.push(e.wohin === 'anderer Ort' ? (e.wohinAnderer || 'anderer Ort') : labelOf('RUECKZUG', 'wohin', e.wohin));
+      if (e.dauerMinuten != null) p.push(e.dauerMinuten + ' min');
+      if (e.anlass) p.push(labelOf('RUECKZUG', 'anlass', e.anlass));
+      break;
+    case 'TRENNUNG':
+      if (e.grund) p.push(labelOf('TRENNUNG', 'grund', e.grund));
+      p.push(fmtTime(e.ts) + ' – ' + (e.ende ? fmtTime(e.ende) : 'offen'));
+      if (e.bereiche) p.push(e.bereiche);
+      break;
+    case 'TOILETTENREINIGUNG':
+      p.push(joinList(e.welcheToiletten) || 'keine Angabe');
+      break;
+    case 'EXTERNES_EREIGNIS':
+      if (e.art) p.push(labelOf('EXTERNES_EREIGNIS', 'art', e.art));
+      if (e.beschreibung) p.push(e.beschreibung);
+      break;
+    case 'BEOBACHTUNG':
+      if (e.freitext) p.push(e.freitext);
+      break;
+  }
+  if (e.notiz) p.push('„' + e.notiz + '“');
+  return p.filter(Boolean).join(' · ');
+}
+
+function evRow(e, opts) {
+  const o = opts || {};
+  const t = TYPES[e.typ];
+  const incomplete = !isComplete(e);
+  return '<div class="ev clickable" data-open="' + esc(e.id) + '">' +
+    '<span class="mk" style="background:' + typeColor(e.typ) +
+      (e.typ === 'FUETTERUNG' ? ';color:#0b0b0b' : '') + '">' + t.g + '</span>' +
+    '<span class="bd"><span class="tl">' + esc(t.l) +
+      (incomplete ? ' <span style="color:var(--e3);font-weight:600">· Details fehlen</span>' : '') + '</span>' +
+    '<span class="ds">' + esc(summaryOf(e)) + '</span></span>' +
+    '<span class="tm">' + (o.withDate ? esc(fmtDateShort(e.ts)) + '<br>' : '') + fmtTime(e.ts) +
+      '<span class="who">' + esc(e.erfasstVon || '') + '</span></span>' +
+  '</div>';
+}
+
+/* ---------- 10. Diagramm-Grundlagen ---------- */
+function measure(el, fallback) {
+  const w = el && el.clientWidth ? el.clientWidth : 0;
+  return w > 40 ? w : (fallback || 320);
+}
+function niceTicks(max, count) {
+  if (max <= 0) return [0, 1];
+  const raw = max / (count || 4);
+  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const norm = raw / mag;
+  const step = (norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10) * mag;
+  const out = [];
+  for (let v = 0; v <= max + step * 0.5; v += step) out.push(Math.round(v * 1e6) / 1e6);
+  return out;
+}
+function tipAttr(txt) { return ' data-tip="' + esc(txt) + '"'; }
+
+/* Tabellenansicht als Pflicht-Begleiter jedes Diagramms */
+function tableView(cols, rows, caption) {
+  if (!rows.length) return '';
+  return '<details class="tbl"><summary>' + esc(caption || 'Werte als Tabelle') + '</summary><table><thead><tr>' +
+    cols.map(function (c, i) { return '<th' + (i ? ' class="n"' : '') + '>' + esc(c) + '</th>'; }).join('') +
+    '</tr></thead><tbody>' + rows.map(function (r) {
+      return '<tr>' + r.map(function (c, i) { return '<td' + (i ? ' class="n"' : '') + '>' + esc(c) + '</td>'; }).join('') + '</tr>';
+    }).join('') + '</tbody></table></details>';
+}
+
+/* Waagerechtes Balkendiagramm: eine Reihe, Direktbeschriftung am Balkenende */
+/* Text auf eine Pixelbreite kuerzen. Naeherung, reicht fuer Achsenbeschriftungen. */
+function fitText(t, px, size) {
+  const per = (size || 11.5) * 0.52;
+  const max = Math.max(3, Math.floor(px / per));
+  return t.length <= max ? t : t.slice(0, max - 1) + '\u2026';
+}
+function hBars(items, o) {
+  o = o || {};
+  const W = o.width || 320;
+  if (!items.length) return '<div class="empty">Keine Daten im Zeitraum.</div>';
+  const labelW = Math.min(Math.round(W * 0.42), o.labelW || 150);
+  const textW = labelW - 8;
+  const rowH = 26, barH = Math.min(14, rowH - 12);
+  const H = items.length * rowH + 8;
+  const max = Math.max.apply(null, items.map(function (i) { return i.v; })) || 1;
+  const valW = 34;
+  const plotW = Math.max(30, W - labelW - valW - 6);
+  let s = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(o.aria || 'Balkendiagramm') + '">';
+  items.forEach(function (it, i) {
+    const y = i * rowH + 6;
+    const w = Math.max(it.v > 0 ? 2 : 0, plotW * (it.v / max));
+    const col = it.c || 'var(--accent)';
+    const short = fitText(it.l, textW);
+    s += '<text x="0" y="' + (y + barH / 2 + 4) + '" style="font-size:11.5px"' +
+         (short === it.l ? '' : tipAttr(it.l + ': ' + it.t)) + '>' + esc(short) + '</text>';
+    s += '<rect x="' + labelW + '" y="' + y + '" width="' + w + '" height="' + barH +
+         '" rx="4" ry="4" fill="' + col + '"' + tipAttr(it.l + ': ' + it.t) + '/>';
+    if (w > 0) s += '<rect x="' + labelW + '" y="' + y + '" width="' + Math.min(4, w) + '" height="' + barH + '" fill="' + col + '"/>';
+    s += '<text class="dl" x="' + (labelW + w + 6) + '" y="' + (y + barH / 2 + 4) + '">' + it.v + '</text>';
+  });
+  s += '<line class="baseline" x1="' + labelW + '" y1="2" x2="' + labelW + '" y2="' + (items.length * rowH + 2) + '"/>';
+  s += '</svg>';
+  return s;
+}
+
+/* Saeulendiagramm (Histogramm) */
+function columns(items, o) {
+  o = o || {};
+  const W = o.width || 320;
+  if (!items.length) return '<div class="empty">Keine Daten im Zeitraum.</div>';
+  const padL = 30, padR = 6, padT = 10, padB = o.axisLabel ? 40 : 28;
+  const H = (o.height || 170) + (o.axisLabel ? 12 : 0);
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const max = Math.max.apply(null, items.map(function (i) { return i.v; })) || 1;
+  const ticks = niceTicks(max, 4);
+  const top = ticks[ticks.length - 1] || 1;
+  const band = plotW / items.length;
+  const bw = Math.min(24, Math.max(3, band - (o.gap == null ? 2 : o.gap)));
+  let s = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(o.aria || 'Säulendiagramm') + '">';
+  ticks.forEach(function (t) {
+    const y = padT + plotH - plotH * (t / top);
+    s += '<line class="gridline" x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '"/>';
+    s += '<text x="' + (padL - 5) + '" y="' + (y + 3.5) + '" text-anchor="end" style="font-variant-numeric:tabular-nums">' + t + '</text>';
+  });
+  const labY = padT + plotH + 15;
+  let lastLab = -1e9;
+  items.forEach(function (it, i) {
+    const h = plotH * (it.v / top);
+    const x = padL + band * i + (band - bw) / 2;
+    const y = padT + plotH - h;
+    if (h > 0) {
+      s += '<rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + h + '" rx="4" ry="4" fill="' +
+           (it.c || 'var(--accent)') + '"' + tipAttr(it.full || (it.l + ': ' + it.t)) + '/>';
+      s += '<rect x="' + x + '" y="' + Math.max(y, padT + plotH - 4) + '" width="' + bw + '" height="' + Math.min(4, h) + '" fill="' + (it.c || 'var(--accent)') + '"/>';
+    } else {
+      s += '<rect x="' + x + '" y="' + (padT + plotH - 10) + '" width="' + bw + '" height="10" fill="transparent"' + tipAttr(it.full || (it.l + ': ' + it.t)) + '/>';
+    }
+    if (it.l === '' || (!o.everyLabel && i % (o.labelEvery || 1) !== 0)) return;
+    const cx = x + bw / 2, halfW = it.l.length * 2.9;
+    if (cx - halfW < lastLab + 4) return;            /* wuerde die vorige beruehren */
+    lastLab = cx + halfW;
+    const anchor = cx + halfW > W - 1 ? 'end' : (cx - halfW < 1 ? 'start' : 'middle');
+    const tx = anchor === 'end' ? W - 1 : anchor === 'start' ? 1 : cx;
+    s += '<text x="' + tx + '" y="' + labY + '" text-anchor="' + anchor + '" style="font-size:10.5px">' + esc(it.l) + '</text>';
+  });
+  s += '<line class="baseline" x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (W - padR) + '" y2="' + (padT + plotH) + '"/>';
+  if (o.axisLabel) s += '<text x="' + (padL + plotW / 2) + '" y="' + (H - 3) + '" text-anchor="middle" style="font-size:10px">' + esc(o.axisLabel) + '</text>';
+  s += '</svg>';
+  return s;
+}
+
+/* ---------- 11. Tageszeitstrahl ---------- */
+function renderTimeline(key, width) {
+  const d0 = dayStart(key), d1 = d0 + 86400000;
+  const evs = eventsSorted().filter(function (e) { return e.ts >= d0 && e.ts < d1; });
+  const W = width;
+  const padL = 6, padR = 6;
+  const plotW = W - padL - padR;
+  const mk = 17, laneH = mk + 4;
+  const axisY = 16;
+
+  /* Spuren vergeben, damit sich Marker nicht ueberlappen */
+  const lanes = [];
+  const placed = evs.map(function (e) {
+    const x = padL + plotW * ((e.ts - d0) / 86400000);
+    let li = 0;
+    while (li < lanes.length && lanes[li] > x - mk - 2) li++;
+    lanes[li] = x + mk / 2;
+    return {e: e, x: x, lane: li};
+  });
+  const laneCount = Math.max(1, lanes.length);
+  const H = axisY + 10 + laneCount * laneH + 4;
+
+  let s = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H +
+          '" role="img" aria-label="Zeitstrahl des Tages mit allen Ereignissen">';
+  /* Trennungszeiträume als ruhige Flaeche hinterlegen */
+  DATA.events.filter(function (e) { return e.typ === 'TRENNUNG'; }).forEach(function (e) {
+    const a = Math.max(e.ts, d0), b = Math.min(e.ende || e.ts, d1);
+    if (b <= d0 || a >= d1 || b <= a) return;
+    const x1 = padL + plotW * ((a - d0) / 86400000), x2 = padL + plotW * ((b - d0) / 86400000);
+    s += '<rect x="' + x1 + '" y="' + axisY + '" width="' + Math.max(1, x2 - x1) + '" height="' + (H - axisY - 2) +
+         '" fill="var(--s6)" opacity="0.10"' + tipAttr('Getrennt ' + fmtTime(a) + '–' + fmtTime(b)) + '/>';
+  });
+  for (let h = 0; h <= 24; h += 1) {
+    const x = padL + plotW * (h / 24);
+    const major = h % 6 === 0;
+    s += '<line class="gridline" x1="' + x + '" y1="' + axisY + '" x2="' + x + '" y2="' + (H - 2) +
+         '"' + (major ? ' stroke="var(--axis)"' : '') + '/>';
+    if (major && h < 24) s += '<text x="' + (x + 2) + '" y="' + (axisY - 5) + '" style="font-size:10.5px">' + pad(h) + ':00</text>';
+  }
+  /* Konflikte zuerst: senkrechte Markierung ueber die volle Hoehe */
+  placed.filter(function (p) { return p.e.typ === 'KONFLIKT'; }).forEach(function (p) {
+    s += '<line x1="' + p.x + '" y1="' + axisY + '" x2="' + p.x + '" y2="' + (H - 2) + '" stroke="' +
+         escColor(p.e.eskalationsstufe || 3) + '" stroke-width="1.5" opacity="0.55"/>';
+  });
+  placed.forEach(function (p) {
+    const e = p.e, t = TYPES[e.typ];
+    const isK = e.typ === 'KONFLIKT';
+    const size = isK ? mk + 3 : mk;
+    const x = p.x - size / 2;
+    const y = axisY + 8 + p.lane * laneH;
+    const fill = isK ? escColor(e.eskalationsstufe || 3) : typeColor(e.typ);
+    const ink = (e.typ === 'FUETTERUNG' || (isK && (e.eskalationsstufe || 3) <= 2)) ? '#0b0b0b' : '#ffffff';
+    const tt = TYPES[e.typ].l + ' ' + fmtTime(e.ts) + (summaryOf(e) ? ' — ' + summaryOf(e) : '');
+    s += '<g data-open="' + esc(e.id) + '" style="cursor:pointer">' +
+         '<rect x="' + x + '" y="' + y + '" width="' + size + '" height="' + size + '" rx="5" ry="5" fill="' + fill +
+         '" stroke="var(--surface)" stroke-width="2"' + tipAttr(tt) + '/>' +
+         '<text x="' + (x + size / 2) + '" y="' + (y + size / 2 + 4) + '" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:' + ink + ';pointer-events:none">' + t.g + '</text>' +
+         '</g>';
+  });
+  s += '</svg>';
+
+  let leg = '<div class="legend">' + TYPE_ORDER.map(function (t) {
+    return '<span><em style="background:' + typeColor(t) + (t === 'FUETTERUNG' ? ';color:#0b0b0b' : '') + '">' + TYPES[t].g + '</em>' + esc(TYPES[t].l) + '</span>';
+  }).join('') + '</div>';
+  if (!evs.length) return '<div class="empty">An diesem Tag wurde nichts erfasst.</div>' + leg;
+  return s + leg;
+}
+
+/* ---------- 12. Linien- und Streudiagramm ---------- */
+function lineChart(o) {
+  const W = o.width || 320;
+  const H = o.height || 190;
+  const padL = 30, padR = 10, padT = 12, padB = 26;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const xs = o.x;
+  if (!xs.length) return '<div class="empty">Keine Daten im Zeitraum.</div>';
+  const yMax = o.yMax != null ? o.yMax : Math.max(1, Math.max.apply(null,
+    o.series.reduce(function (a, s) { return a.concat(s.v.filter(function (q) { return q != null; })); }, [1])));
+  const yMin = o.yMin != null ? o.yMin : 0;
+  const ticks = o.yTicks || niceTicks(yMax, 4);
+  const X = function (i) { return xs.length === 1 ? padL + plotW / 2 : padL + plotW * (i / (xs.length - 1)); };
+  const Y = function (v) { return padT + plotH - plotH * ((v - yMin) / (yMax - yMin || 1)); };
+
+  let s = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H +
+          '" role="img" aria-label="' + esc(o.aria || 'Liniendiagramm') + '">';
+  ticks.forEach(function (t) {
+    if (t < yMin || t > yMax) return;
+    const y = Y(t);
+    s += '<line class="gridline" x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '"/>';
+    s += '<text x="' + (padL - 5) + '" y="' + (y + 3.5) + '" text-anchor="end" style="font-variant-numeric:tabular-nums">' + t + '</text>';
+  });
+  if (o.refLine != null) {
+    const y = Y(o.refLine);
+    s += '<line class="refline" x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '"/>';
+    s += '<text x="' + (W - padR) + '" y="' + (y - 5) + '" text-anchor="end" style="font-size:10.5px">' + esc(o.refLabel || '') + '</text>';
+  }
+  o.series.forEach(function (ser) {
+    if (ser.kind === 'dots') {
+      ser.v.forEach(function (v, i) {
+        if (v == null) return;
+        s += '<circle cx="' + X(i) + '" cy="' + Y(v) + '" r="4" fill="' + ser.c +
+             '" stroke="var(--surface)" stroke-width="2"/>';
+      });
+      return;
+    }
+    let d = '', open = false;
+    ser.v.forEach(function (v, i) {
+      if (v == null) { open = false; return; }
+      d += (open ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1) + ' ';
+      open = true;
+    });
+    if (d) s += '<path class="ln" d="' + d.trim() + '" stroke="' + ser.c + '"/>';
+    /* Endpunkt direkt beschriften */
+    for (let i = ser.v.length - 1; i >= 0; i--) {
+      if (ser.v[i] == null) continue;
+      const lx = X(i), ly = Y(ser.v[i]);
+      s += '<circle cx="' + lx + '" cy="' + ly + '" r="4" fill="' + ser.c + '" stroke="var(--surface)" stroke-width="2"/>';
+      if (ser.label !== false)
+        s += '<text class="dl" x="' + Math.min(lx + 7, W - padR) + '" y="' + (ly - 7) + '" text-anchor="end">' +
+             esc(ser.fmt ? ser.fmt(ser.v[i]) : ser.v[i]) + '</text>';
+      break;
+    }
+  });
+  /* x-Achse: wenige Beschriftungen */
+  /* x-Achse: Beschriftungen erst sammeln, dann kollidierende verwerfen.
+     Die letzte zaehlt mehr als ihre Vorgaengerin. */
+  const step = Math.max(1, Math.ceil(xs.length / (W < 420 ? 4 : 7)));
+  const minGap = 46;
+  const labs = [];
+  xs.forEach(function (lab, i) {
+    if (i % step && i !== xs.length - 1) return;
+    labs.push({x: X(i), t: lab});
+  });
+  for (let i = labs.length - 1; i > 0; i--) {
+    if (labs[i].x - labs[i - 1].x < minGap) labs.splice(i - 1, 1);
+  }
+  labs.forEach(function (l) {
+    s += '<text x="' + l.x + '" y="' + (H - 9) + '" text-anchor="middle" style="font-size:10.5px">' + esc(l.t) + '</text>';
+  });
+  /* Trefferflaechen fuer Tooltip */
+  const bandW = xs.length > 1 ? plotW / (xs.length - 1) : plotW;
+  xs.forEach(function (lab, i) {
+    const parts = o.series.map(function (ser) {
+      return ser.n + ': ' + (ser.v[i] == null ? '–' : (ser.fmt ? ser.fmt(ser.v[i]) : ser.v[i]));
+    }).join(' · ');
+    s += '<rect class="hit" x="' + (X(i) - bandW / 2) + '" y="' + padT + '" width="' + bandW + '" height="' + plotH +
+         '"' + tipAttr((o.xName ? o.xName + ' ' : '') + lab + ' — ' + parts) + '/>';
+  });
+  s += '<line class="baseline" x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (W - padR) + '" y2="' + (padT + plotH) + '"/>';
+  s += '</svg>';
+  return s;
+}
+
+function scatter(pts, o) {
+  const W = o.width || 320, H = o.height || 185;
+  const padL = 32, padR = 12, padT = 12, padB = 32;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  if (!pts.length) return '<div class="empty">Keine Daten im Zeitraum.</div>';
+  const xMax = Math.max(1, Math.max.apply(null, pts.map(function (p) { return p.x; })));
+  const yMax = o.yMax != null ? o.yMax : Math.max(1, Math.max.apply(null, pts.map(function (p) { return p.y; })));
+  const xT = niceTicks(xMax, 4), yT = o.yTicks || niceTicks(yMax, 4);
+  const xTop = xT[xT.length - 1], yTop = yT[yT.length - 1];
+  const X = function (v) { return padL + plotW * (v / xTop); };
+  const Y = function (v) { return padT + plotH - plotH * (v / yTop); };
+  let s = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H +
+          '" role="img" aria-label="' + esc(o.aria || 'Streudiagramm') + '">';
+  yT.forEach(function (t) {
+    const y = Y(t);
+    s += '<line class="gridline" x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '"/>';
+    s += '<text x="' + (padL - 5) + '" y="' + (y + 3.5) + '" text-anchor="end" style="font-variant-numeric:tabular-nums">' +
+         (o.yFmt ? o.yFmt(t) : t) + '</text>';
+  });
+  xT.forEach(function (t) {
+    s += '<text x="' + X(t) + '" y="' + (H - 16) + '" text-anchor="middle" style="font-size:10.5px;font-variant-numeric:tabular-nums">' + t + '</text>';
+  });
+  /* Ausgleichsgerade, wenn genug Punkte */
+  if (pts.length >= 4) {
+    const n = pts.length;
+    let sx = 0, sy = 0, sxy = 0, sxx = 0;
+    pts.forEach(function (p) { sx += p.x; sy += p.y; sxy += p.x * p.y; sxx += p.x * p.x; });
+    const den = n * sxx - sx * sx;
+    if (den !== 0) {
+      const b = (n * sxy - sx * sy) / den, a = (sy - b * sx) / n;
+      const x1 = 0, x2 = xTop;
+      const y1 = Math.max(0, Math.min(yTop, a + b * x1)), y2 = Math.max(0, Math.min(yTop, a + b * x2));
+      s += '<line class="refline" x1="' + X(x1) + '" y1="' + Y(y1) + '" x2="' + X(x2) + '" y2="' + Y(y2) + '"/>';
+    }
+  }
+  /* Punkte auf derselben Stelle zu einem Mark buendeln: Flaeche traegt die Anzahl,
+     sonst verdeckt ein Tag den anderen und das Bild unterschlaegt Haeufungen. */
+  const groups = Object.create(null);
+  pts.forEach(function (p) {
+    const k = p.x + '|' + p.y;
+    (groups[k] = groups[k] || []).push(p);
+  });
+  let stacked = 0;
+  Object.keys(groups).forEach(function (k) {
+    const g = groups[k], p = g[0];
+    if (g.length > 1) stacked++;
+    const r = Math.min(9, 5 + (g.length - 1) * 1.3);
+    const tt = g.length === 1 ? p.t : (g.length + ' Tage mit demselben Wert: ' +
+      g.slice(0, 4).map(function (q) { return q.t.split(':')[0]; }).join(', ') + (g.length > 4 ? ' …' : ''));
+    s += '<circle cx="' + X(p.x) + '" cy="' + Y(p.y) + '" r="' + r + '" fill="' + (o.color || 'var(--s1)') +
+         '" fill-opacity="0.85" stroke="var(--surface)" stroke-width="2"' + tipAttr(tt) + '/>';
+  });
+  if (stacked) s += '<text x="' + (W - padR) + '" y="' + (padT + 2) + '" text-anchor="end" style="font-size:10px">größerer Punkt = mehrere Tage</text>';
+  s += '<line class="baseline" x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (W - padR) + '" y2="' + (padT + plotH) + '"/>';
+  s += '<text x="' + (padL + plotW / 2) + '" y="' + (H - 2) + '" text-anchor="middle" style="font-size:10px">' + esc(o.xName || '') + '</text>';
+  s += '</svg>';
+  return s;
+}
+
+function pearson(pts) {
+  const n = pts.length;
+  if (n < 3) return null;
+  let sx = 0, sy = 0, sxy = 0, sxx = 0, syy = 0;
+  pts.forEach(function (p) { sx += p.x; sy += p.y; sxy += p.x * p.y; sxx += p.x * p.x; syy += p.y * p.y; });
+  const num = n * sxy - sx * sy;
+  const den = Math.sqrt((n * sxx - sx * sx) * (n * syy - sy * sy));
+  if (!den) return null;
+  return num / den;
+}
+
+/* ---------- 13. Auswertung: Datenaufbereitung ---------- */
+function rangeBounds() {
+  const sel = $('#rangeSel') ? $('#rangeSel').value : 'all';
+  const evs = eventsSorted();
+  if (!evs.length) return {from: dayStart(dayKey(Date.now())), to: Date.now(), label: '–'};
+  if (sel === 'custom') {
+    const f = $('#rangeFrom').value, t = $('#rangeTo').value;
+    const from = f ? dayStart(f) : evs[0].ts;
+    const to = t ? dayStart(t) + 86399999 : Date.now();
+    return {from: from, to: to};
+  }
+  const endOfToday = dayStart(dayKey(Date.now())) + 86399999;
+  if (sel === 'all') return {from: dayStart(dayKey(evs[0].ts)), to: endOfToday};
+  const days = parseInt(sel, 10);
+  return {from: dayStart(dayKey(Date.now())) - (days - 1) * 86400000, to: endOfToday};
+}
+function inRange(e, b) { return e.ts >= b.from && e.ts <= b.to; }
+function dayList(b) {
+  const out = [];
+  let d = dayStart(dayKey(b.from));
+  const end = dayStart(dayKey(b.to));
+  let guard = 0;
+  while (d <= end && guard++ < 3000) { out.push(dayKey(d)); d += 86400000; }
+  return out;
+}
+function countBy(evs, fn) {
+  const m = Object.create(null);
+  evs.forEach(function (e) {
+    const vals = fn(e);
+    (Array.isArray(vals) ? vals : [vals]).forEach(function (v) {
+      if (v == null || v === '') return;
+      m[v] = (m[v] || 0) + 1;
+    });
+  });
+  return m;
+}
+function toItems(map, type, key, color, total) {
+  return Object.keys(map).map(function (k) {
+    return {l: labelOf(type, key, k), v: map[k], raw: k,
+            t: total ? map[k] + ' von ' + total + ' Konflikten (' + Math.round(map[k] / total * 100) + ' %)' : String(map[k]),
+            c: color, q: total ? Math.round(map[k] / total * 100) + ' %' : ''};
+  }).sort(function (a, b) { return b.v - a.v; });
+}
+/* Tabellenzeilen zu einem Balkendiagramm, mit Anteil */
+function barRows(items) {
+  return items.map(function (i) { return [i.l, String(i.v), i.q]; });
+}
+function weekKey(ts) {
+  const d = new Date(ts);
+  const dow = (d.getDay() + 6) % 7;
+  const mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - dow);
+  return dayKey(mon.getTime());
+}
+const SPIELGAP_BUCKETS = [
+  {l:'<1 h', max:3600e3}, {l:'1–2 h', max:7200e3}, {l:'2–4 h', max:14400e3},
+  {l:'4–8 h', max:28800e3}, {l:'8–12 h', max:43200e3}, {l:'12–24 h', max:86400e3},
+  {l:'>24 h', max:Infinity}
+];
+function spielGapBucket(ms) {
+  if (ms == null) return 'kein Spiel';
+  for (let i = 0; i < SPIELGAP_BUCKETS.length; i++) if (ms < SPIELGAP_BUCKETS[i].max) return SPIELGAP_BUCKETS[i].l;
+  return '>24 h';
+}
+
+/* ---------- 14. Auswertungsansicht ---------- */
+function chartW() {
+  const host = $('#analysis') || $('#report') || document.body;
+  return Math.max(260, measure(host, 320) - 30);
+}
+function card(title, sub, inner) {
+  return '<div class="card"><h3>' + esc(title) + '</h3>' +
+         (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + inner + '</div>';
+}
+
+function escalationSeries(b) {
+  const days = dayList(b);
+  const konf = DATA.events.filter(function (e) { return e.typ === 'KONFLIKT' && inRange(e, b) && e.eskalationsstufe; });
+  const byDay = Object.create(null);
+  konf.forEach(function (e) {
+    const k = dayKey(e.ts);
+    (byDay[k] = byDay[k] || []).push(e.eskalationsstufe);
+  });
+  const dayMean = days.map(function (k) {
+    const a = byDay[k];
+    return a && a.length ? Math.round(a.reduce(function (x, y) { return x + y; }, 0) / a.length * 100) / 100 : null;
+  });
+  const roll = days.map(function (k, i) {
+    let sum = 0, n = 0;
+    for (let j = Math.max(0, i - 6); j <= i; j++) {
+      const a = byDay[days[j]];
+      if (a) { a.forEach(function (v) { sum += v; n++; }); }
+    }
+    return n ? Math.round(sum / n * 100) / 100 : null;
+  });
+  return {days: days, dayMean: dayMean, roll: roll, konf: konf, byDay: byDay};
+}
+
+function renderAnalysis() {
+  const host = $('#analysis');
+  if (!host) return;
+  const b = rangeBounds();
+  const W = chartW();
+  const evs = eventsSorted().filter(function (e) { return inRange(e, b); });
+  const konf = evs.filter(function (e) { return e.typ === 'KONFLIKT'; });
+  const days = dayList(b);
+  let h = '';
+
+  if (!evs.length) {
+    host.innerHTML = '<div class="card"><div class="empty">Für diesen Zeitraum liegen keine Ereignisse vor.</div></div>';
+    return;
+  }
+
+  /* --- Kopfzahlen, genau eine Leitzahl --- */
+  const S = escalationSeries(b);
+  let lastRoll = null;
+  for (let i = S.roll.length - 1; i >= 0; i--) if (S.roll[i] != null) { lastRoll = S.roll[i]; break; }
+  const withEsk = konf.filter(function (e) { return e.eskalationsstufe; });
+  const meanAll = withEsk.length
+    ? Math.round(withEsk.reduce(function (a, e) { return a + e.eskalationsstufe; }, 0) / withEsk.length * 100) / 100 : null;
+  const perWeek = days.length ? Math.round(konf.length / days.length * 7 * 10) / 10 : 0;
+
+  h += '<div class="card"><h3>Eskalation</h3>' +
+    '<div class="sub">Zentrale Erfolgskennzahl: gleitendes 7-Tage-Mittel der Eskalationsstufe.</div>' +
+    '<div style="font-size:48px;line-height:1.05;font-weight:600;font-family:Fraunces,Georgia,serif">' +
+      num2(lastRoll) + '</div>' +
+    '<div class="sub" style="margin-top:2px">aktuell, Skala 1 bis 5 &middot; Mittel im Zeitraum ' +
+      num2(meanAll) + '</div>' +
+    '<div class="status" style="margin-top:10px">' +
+      '<div class="stat"><div class="l">Konflikte</div><div class="v">' + konf.length + '</div></div>' +
+      '<div class="stat"><div class="l">pro Woche</div><div class="v">' + String(perWeek).replace('.', ',') + '</div></div>' +
+      '<div class="stat"><div class="l">Tage im Zeitraum</div><div class="v">' + days.length + '</div></div>' +
+      '<div class="stat"><div class="l">Stufe 4 oder 5</div><div class="v">' +
+        konf.filter(function (e) { return e.eskalationsstufe >= 4; }).length + '</div></div>' +
+    '</div></div>';
+
+  /* --- 1. Eskalationsstufe im Zeitverlauf --- */
+  h += card('Eskalationsstufe im Zeitverlauf',
+    'Punkte: Tagesmittel. Linie: gleitendes 7-Tage-Mittel.',
+    lineChart({
+      width: W, height: 210, x: days.map(function (k) { return fmtDateShort(dayStart(k)); }),
+      yMin: 1, yMax: 5, yTicks: [1, 2, 3, 4, 5],
+      series: [
+        {n: 'Tagesmittel', c: 'var(--s9)', v: S.dayMean, kind: 'dots'},
+        {n: '7-Tage-Mittel', c: 'var(--e4)', v: S.roll, fmt: function (v) { return String(v).replace('.', ','); }}
+      ],
+      aria: 'Eskalationsstufe im Zeitverlauf mit gleitendem Sieben-Tage-Mittel'
+    }) +
+    '<div class="legend"><span><i style="background:var(--s9);border-radius:50%"></i>Tagesmittel</span>' +
+    '<span><i style="background:var(--e4)"></i>7-Tage-Mittel</span></div>' +
+    tableView(['Tag', 'Tagesmittel', '7-Tage-Mittel'], days.map(function (k, i) {
+      return [fmtDate(dayStart(k)), S.dayMean[i] == null ? '–' : String(S.dayMean[i]).replace('.', ','),
+              S.roll[i] == null ? '–' : String(S.roll[i]).replace('.', ',')];
+    }).filter(function (r) { return r[1] !== '–' || r[2] !== '–'; })));
+
+  /* --- 2. Konflikte nach Tageszeit --- */
+  const hours = [];
+  for (let i = 0; i < 24; i++) hours.push(0);
+  konf.forEach(function (e) { hours[new Date(e.ts).getHours()]++; });
+  h += card('Konflikte nach Tageszeit', 'Alle Konflikte des Zeitraums, nach Stunde des Tages.',
+    columns(hours.map(function (v, i) {
+      return {l: i % 3 === 0 ? pad(i) : '', v: v, t: String(v), c: 'var(--e3)',
+              full: pad(i) + ':00–' + pad(i) + ':59 Uhr: ' + v + ' Konflikte'};
+    }), {width: W, height: 165, aria: 'Konflikte nach Stunde des Tages', everyLabel: true}) +
+    tableView(['Stunde', 'Konflikte'], hours.map(function (v, i) { return [pad(i) + ':00', String(v)]; })
+      .filter(function (r) { return r[1] !== '0'; })));
+
+  /* --- 3. Konflikte nach Raum --- */
+  h += card('Konflikte nach Raum', 'Wo die Konflikte stattfinden.',
+    hBars(toItems(countBy(konf, function (e) { return e.raum; }), 'KONFLIKT', 'raum', 'var(--e3)', konf.length),
+      {width: W, aria: 'Konflikte nach Raum'}) +
+    tableView(['Raum', 'Konflikte', 'Anteil'],
+      barRows(toItems(countBy(konf, function (e) { return e.raum; }), 'KONFLIKT', 'raum', null, konf.length))));
+
+  /* --- 4. Konflikte nach Lage --- */
+  h += card('Konflikte nach Lage', 'Mehrfachauswahl, Summe kann die Zahl der Konflikte übersteigen.',
+    hBars(toItems(countBy(konf, function (e) { return e.lage; }), 'KONFLIKT', 'lage', 'var(--e3)', konf.length),
+      {width: W, aria: 'Konflikte nach Lage'}) +
+    tableView(['Lage', 'Nennungen', 'Anteil'],
+      barRows(toItems(countBy(konf, function (e) { return e.lage; }), 'KONFLIKT', 'lage', null, konf.length))));
+
+  /* --- 5. Zeit seit letztem Spiel zum Konfliktzeitpunkt --- */
+  const gapCounts = Object.create(null);
+  SPIELGAP_BUCKETS.forEach(function (x) { gapCounts[x.l] = 0; });
+  konf.forEach(function (e) {
+    const g = Math.min(
+      zeitSeitLetztemSpiel('Kater', e.ts) == null ? Infinity : zeitSeitLetztemSpiel('Kater', e.ts),
+      zeitSeitLetztemSpiel('Katze', e.ts) == null ? Infinity : zeitSeitLetztemSpiel('Katze', e.ts));
+    const key = spielGapBucket(isFinite(g) ? g : null);
+    gapCounts[key] = (gapCounts[key] || 0) + 1;
+  });
+  const gapOrder = SPIELGAP_BUCKETS.map(function (x) { return x.l; })
+    .concat(gapCounts['kein Spiel'] ? ['kein Spiel'] : []);
+  h += card('Zeit seit dem letzten Spiel zum Konfliktzeitpunkt',
+    'Kürzerer der beiden Abstände (Kater und Katze).',
+    columns(gapOrder.map(function (k) {
+      return {l: k, v: gapCounts[k] || 0, t: String(gapCounts[k] || 0), c: 'var(--s3)',
+              full: 'Letztes Spiel ' + k + ' her: ' + (gapCounts[k] || 0) + ' Konflikte'};
+    }), {width: W, height: 170, aria: 'Zeit seit dem letzten Spiel zum Konfliktzeitpunkt', everyLabel: true}) +
+    tableView(['Abstand', 'Konflikte'], gapOrder.map(function (k) { return [k, String(gapCounts[k] || 0)]; })));
+
+  /* --- 6. Vorzeichen bei der Katze --- */
+  h += card('Vorzeichen bei der Katze', 'Häufigkeit der beobachteten Vorzeichen, Mehrfachauswahl.',
+    hBars(toItems(countBy(konf, function (e) { return e.vorzeichenKatze; }), 'KONFLIKT', 'vorzeichenKatze', 'var(--s2)', konf.length),
+      {width: W, aria: 'Vorzeichen bei der Katze'}) +
+    tableView(['Vorzeichen', 'Nennungen', 'Anteil'],
+      barRows(toItems(countBy(konf, function (e) { return e.vorzeichenKatze; }), 'KONFLIKT', 'vorzeichenKatze', null, konf.length))));
+
+  /* --- 6b. Verhalten des Katers --- */
+  h += card('Verhalten des Katers', 'Häufigkeit der beobachteten Verhaltensweisen, Mehrfachauswahl.',
+    hBars(toItems(countBy(konf, function (e) { return e.verhaltenKater; }), 'KONFLIKT', 'verhaltenKater', 'var(--s1)', konf.length),
+      {width: W, aria: 'Verhalten des Katers'}) +
+    tableView(['Verhalten', 'Nennungen', 'Anteil'],
+      barRows(toItems(countBy(konf, function (e) { return e.verhaltenKater; }), 'KONFLIKT', 'verhaltenKater', null, konf.length))));
+
+  /* --- 7. Wer war zuerst dort / wer hat sich genaehert --- */
+  h += card('Wer war zuerst dort', 'Ausgangslage am Ort des Konflikts.',
+    hBars(toItems(countBy(konf, function (e) { return e.werWarZuerstDort; }), 'KONFLIKT', 'werWarZuerstDort', 'var(--accent)', konf.length),
+      {width: W, aria: 'Wer war zuerst dort'}) +
+    tableView(['Antwort', 'Konflikte', 'Anteil'],
+      barRows(toItems(countBy(konf, function (e) { return e.werWarZuerstDort; }), 'KONFLIKT', 'werWarZuerstDort', null, konf.length))));
+  h += card('Wer hat sich genähert', 'Wer die Distanz verringert hat.',
+    hBars(toItems(countBy(konf, function (e) { return e.werHatSichGenaehert; }), 'KONFLIKT', 'werHatSichGenaehert', 'var(--accent)', konf.length),
+      {width: W, aria: 'Wer hat sich genähert'}) +
+    tableView(['Antwort', 'Konflikte', 'Anteil'],
+      barRows(toItems(countBy(konf, function (e) { return e.werHatSichGenaehert; }), 'KONFLIKT', 'werHatSichGenaehert', null, konf.length))));
+
+  /* --- 8. Menschliche Aktivitaet --- */
+  h += card('Menschliche Aktivität zum Konfliktzeitpunkt', 'Mehrfachauswahl.',
+    hBars(toItems(countBy(konf, function (e) { return e.menschlicheAktivitaet; }), 'KONFLIKT', 'menschlicheAktivitaet', 'var(--s7)', konf.length),
+      {width: W, aria: 'Menschliche Aktivität zum Konfliktzeitpunkt'}) +
+    tableView(['Aktivität', 'Nennungen', 'Anteil'],
+      barRows(toItems(countBy(konf, function (e) { return e.menschlicheAktivitaet; }), 'KONFLIKT', 'menschlicheAktivitaet', null, konf.length))));
+
+  /* --- 9. Unsauberkeitsquote pro Woche --- */
+  const wk = Object.create(null);
+  evs.filter(function (e) { return e.typ === 'TOILETTENGANG'; }).forEach(function (e) {
+    const k = weekKey(e.ts);
+    const o = wk[k] || (wk[k] = {ges: 0, aus: 0});
+    o.ges++;
+    if (e.ort === 'ausserhalb') o.aus++;
+  });
+  const wkKeys = Object.keys(wk).sort();
+  h += card('Unsauberkeitsquote pro Woche', 'Toilettengänge außerhalb geteilt durch alle Toilettengänge der Woche.',
+    columns(wkKeys.map(function (k) {
+      const o = wk[k], q = o.ges ? Math.round(o.aus / o.ges * 100) : 0;
+      return {l: fmtDateShort(dayStart(k)), v: q, t: q + ' %', c: 'var(--s1)',
+              full: 'Woche ab ' + fmtDate(dayStart(k)) + ': ' + o.aus + ' von ' + o.ges + ' außerhalb (' + q + ' %)'};
+    }), {width: W, height: 170, aria: 'Unsauberkeitsquote pro Woche',
+         labelEvery: wkKeys.length > 8 ? 2 : 1, axisLabel: 'Woche ab'}) +
+    tableView(['Woche ab', 'außerhalb', 'gesamt', 'Quote'], wkKeys.map(function (k) {
+      const o = wk[k];
+      return [fmtDate(dayStart(k)), String(o.aus), String(o.ges), (o.ges ? Math.round(o.aus / o.ges * 100) : 0) + ' %'];
+    })));
+
+  /* --- 10. Korrelation Spiel gegen Konflikte --- */
+  const perDay = days.map(function (k) {
+    const d0 = dayStart(k), d1 = d0 + 86400000;
+    const sp = DATA.events.filter(function (e) { return e.typ === 'SPIEL' && e.ts >= d0 && e.ts < d1; }).length;
+    const kk = DATA.events.filter(function (e) { return e.typ === 'KONFLIKT' && e.ts >= d0 && e.ts < d1; });
+    const we = kk.filter(function (e) { return e.eskalationsstufe; });
+    return {
+      key: k, spiel: sp, konf: kk.length,
+      mean: we.length ? Math.round(we.reduce(function (a, e) { return a + e.eskalationsstufe; }, 0) / we.length * 100) / 100 : null
+    };
+  });
+  const ptsA = perDay.map(function (d) {
+    return {x: d.spiel, y: d.konf, t: fmtDate(dayStart(d.key)) + ': ' + d.spiel + ' Spieleinheiten, ' + d.konf + ' Konflikte'};
+  });
+  const ptsB = perDay.filter(function (d) { return d.mean != null; }).map(function (d) {
+    return {x: d.spiel, y: d.mean, t: fmtDate(dayStart(d.key)) + ': ' + d.spiel + ' Spieleinheiten, Mittel ' + String(d.mean).replace('.', ',')};
+  });
+  const rA = pearson(ptsA), rB = pearson(ptsB);
+  h += '<div class="card"><h3>Spieleinheiten gegen Konflikte</h3>' +
+    '<div class="sub">Ein Punkt je Tag. Gestrichelt: Ausgleichsgerade.</div>' +
+    '<div style="font-size:12.5px;font-weight:600;color:var(--ink-2);margin:4px 0 2px">Anzahl Konflikte am Tag</div>' +
+    scatter(ptsA, {width: W, height: 180, xName: 'Spieleinheiten am Tag', color: 'var(--s1)',
+      aria: 'Spieleinheiten pro Tag gegen Anzahl Konflikte'}) +
+    (rA == null ? '' : '<div class="note" style="margin-top:6px">Korrelation r = ' + String(Math.round(rA * 100) / 100).replace('.', ',') + ' über ' + ptsA.length + ' Tage</div>') +
+    '<div style="font-size:12.5px;font-weight:600;color:var(--ink-2);margin:14px 0 2px">Mittlere Eskalationsstufe am Tag</div>' +
+    scatter(ptsB, {width: W, height: 180, xName: 'Spieleinheiten am Tag', color: 'var(--s2)', yMax: 5,
+      yTicks: [0, 1, 2, 3, 4, 5], aria: 'Spieleinheiten pro Tag gegen mittlere Eskalationsstufe'}) +
+    (rB == null ? '' : '<div class="note" style="margin-top:6px">Korrelation r = ' + String(Math.round(rB * 100) / 100).replace('.', ',') + ' über ' + ptsB.length + ' Tage mit Konflikt</div>') +
+    tableView(['Tag', 'Spiel', 'Konflikte', 'Mittel'], perDay.filter(function (d) { return d.spiel || d.konf; })
+      .map(function (d) {
+        return [fmtDate(dayStart(d.key)), String(d.spiel), String(d.konf),
+                d.mean == null ? '–' : String(d.mean).replace('.', ',')];
+      })) +
+    '</div>';
+
+  host.innerHTML = h;
+}
+
+/* ---------- 15. Erfassen- und Tagesansicht ---------- */
+function renderErfassen() {
+  const now = Date.now();
+  const d = derivedFor(now);
+  const sg = $('#statusGrid');
+  if (sg) {
+    sg.innerHTML =
+      '<div class="stat"><div class="l">Letztes Spiel Kater</div><div class="v">' + esc(humanGap(d.spielKater)) + '</div></div>' +
+      '<div class="stat"><div class="l">Letztes Spiel Katze</div><div class="v">' + esc(humanGap(d.spielKatze)) + '</div></div>' +
+      '<div class="stat"><div class="l">Letzte Fütterung Kater</div><div class="v">' + esc(humanGap(d.futterKater)) + '</div></div>' +
+      '<div class="stat"><div class="l">Letzte Fütterung Katze</div><div class="v">' + esc(humanGap(d.futterKatze)) + '</div></div>' +
+      '<div class="stat"><div class="l">Toiletten gereinigt vor</div><div class="v">' + esc(humanGap(d.reinigung)) + '</div></div>' +
+      '<div class="stat"><div class="l">Spieleinheiten heute</div><div class="v">' + d.spieleHeute + '</div></div>' +
+      '<div class="stat"><div class="l">Heute getrennt</div><div class="v">' + (d.getrennt ? 'ja' : 'nein') + '</div></div>' +
+      '<div class="stat"><div class="l">Konflikte heute</div><div class="v">' +
+        DATA.events.filter(function (e) { return e.typ === 'KONFLIKT' && dayKey(e.ts) === dayKey(now); }).length +
+      '</div></div>';
+  }
+  const pend = eventsSorted().filter(function (e) { return !isComplete(e); }).reverse().slice(0, 12);
+  const pc = $('#cardPending'), pl = $('#pendingList');
+  if (pc && pl) {
+    pc.hidden = pend.length === 0;
+    pl.innerHTML = pend.map(function (e) { return evRow(e, {withDate: true}); }).join('');
+  }
+  const rl = $('#recentList');
+  if (rl) {
+    const rec = eventsSorted().reverse().slice(0, 15);
+    rl.innerHTML = rec.length ? rec.map(function (e) { return evRow(e, {withDate: true}); }).join('')
+                              : '<div class="empty">Noch nichts erfasst.</div>';
+  }
+}
+
+function renderTag() {
+  if (!curDay) curDay = dayKey(Date.now());
+  const lbl = $('#dayLabel'), pick = $('#dayPick');
+  if (lbl) lbl.textContent = fmtDayLabel(curDay);
+  if (pick && pick.value !== curDay) pick.value = curDay;
+
+  const wrap = $('#timelineWrap');
+  if (wrap) wrap.innerHTML = renderTimeline(curDay, Math.max(260, measure(wrap, 320)));
+
+  const d0 = dayStart(curDay), d1 = d0 + 86400000;
+  const evs = eventsSorted().filter(function (e) { return e.ts >= d0 && e.ts < d1; });
+  const konf = evs.filter(function (e) { return e.typ === 'KONFLIKT'; });
+  const withEsk = konf.filter(function (e) { return e.eskalationsstufe; });
+  const wc = evs.filter(function (e) { return e.typ === 'TOILETTENGANG'; });
+  const aus = wc.filter(function (e) { return e.ort === 'ausserhalb'; }).length;
+  const ds = $('#dayStats');
+  if (ds) {
+    ds.innerHTML =
+      '<div class="stat"><div class="l">Konflikte</div><div class="v">' + konf.length + '</div></div>' +
+      '<div class="stat"><div class="l">Höchste Stufe</div><div class="v">' +
+        (withEsk.length ? Math.max.apply(null, withEsk.map(function (e) { return e.eskalationsstufe; })) : '–') + '</div></div>' +
+      '<div class="stat"><div class="l">Mittlere Stufe</div><div class="v">' +
+        (withEsk.length ? String(Math.round(withEsk.reduce(function (a, e) { return a + e.eskalationsstufe; }, 0) / withEsk.length * 10) / 10).replace('.', ',') : '–') + '</div></div>' +
+      '<div class="stat"><div class="l">Spieleinheiten</div><div class="v">' +
+        evs.filter(function (e) { return e.typ === 'SPIEL'; }).length + '</div></div>' +
+      '<div class="stat"><div class="l">Toilettengänge</div><div class="v">' + wc.length +
+        ' <small>davon ' + aus + ' außerhalb</small></div></div>' +
+      '<div class="stat"><div class="l">Fütterungen</div><div class="v">' +
+        evs.filter(function (e) { return e.typ === 'FUETTERUNG'; }).length + '</div></div>' +
+      '<div class="stat"><div class="l">Rückzüge</div><div class="v">' +
+        evs.filter(function (e) { return e.typ === 'RUECKZUG'; }).length + '</div></div>' +
+      '<div class="stat"><div class="l">Getrennt</div><div class="v">' + (warAnDemTagGetrennt(curDay) ? 'ja' : 'nein') + '</div></div>';
+  }
+  const dl = $('#dayList');
+  if (dl) dl.innerHTML = evs.length ? evs.map(function (e) { return evRow(e, {}); }).join('')
+                                    : '<div class="empty">An diesem Tag wurde nichts erfasst.</div>';
+}
+
+/* ---------- 16. Bericht ---------- */
+function renderReport() {
+  const host = $('#report');
+  if (!host) return;
+  const f = $('#repFrom').value, t = $('#repTo').value;
+  const evs0 = eventsSorted();
+  if (!evs0.length) { host.innerHTML = '<div class="card"><div class="empty">Noch keine Daten.</div></div>'; return; }
+  const b = {
+    from: f ? dayStart(f) : dayStart(dayKey(evs0[0].ts)),
+    to: t ? dayStart(t) + 86399999 : Date.now()
+  };
+  reportRange = b;
+  const W = Math.max(260, measure(host, 320) - 30);
+  const evs = evs0.filter(function (e) { return inRange(e, b); });
+  const konf = evs.filter(function (e) { return e.typ === 'KONFLIKT'; });
+  const withEsk = konf.filter(function (e) { return e.eskalationsstufe; });
+  const days = dayList(b);
+  const S = escalationSeries(b);
+  let lastRoll = null;
+  for (let i = S.roll.length - 1; i >= 0; i--) if (S.roll[i] != null) { lastRoll = S.roll[i]; break; }
+  const wcAll = evs.filter(function (e) { return e.typ === 'TOILETTENGANG'; });
+  const wcAus = wcAll.filter(function (e) { return e.ort === 'ausserhalb'; }).length;
+  const spiel = evs.filter(function (e) { return e.typ === 'SPIEL'; }).length;
+
+  let h = '';
+  h += '<div class="card"><h2>Verhaltensdokumentation zweier Hauskatzen</h2>' +
+    '<div class="sub">Geschwisterpaar, Kater und Katze, 4 Jahre, reine Wohnungshaltung.<br>' +
+    'Zeitraum ' + fmtDate(b.from) + ' bis ' + fmtDate(b.to) + ' (' + days.length + ' Tage) &middot; erstellt am ' +
+    fmtDate(Date.now()) + ' mit Revier ' + APP_VERSION + '</div>' +
+    '<div class="status">' +
+      '<div class="stat"><div class="l">Konflikte gesamt</div><div class="v">' + konf.length + '</div></div>' +
+      '<div class="stat"><div class="l">Konflikte pro Woche</div><div class="v">' +
+        (days.length ? String(Math.round(konf.length / days.length * 7 * 10) / 10).replace('.', ',') : '0') + '</div></div>' +
+      '<div class="stat"><div class="l">Mittlere Eskalationsstufe</div><div class="v">' +
+        (withEsk.length ? String(Math.round(withEsk.reduce(function (a, e) { return a + e.eskalationsstufe; }, 0) / withEsk.length * 100) / 100).replace('.', ',') : '–') + '</div></div>' +
+      '<div class="stat"><div class="l">7-Tage-Mittel am Ende</div><div class="v">' +
+        (lastRoll == null ? '–' : String(lastRoll).replace('.', ',')) + '</div></div>' +
+      '<div class="stat"><div class="l">Stufe 4 oder 5</div><div class="v">' +
+        konf.filter(function (e) { return e.eskalationsstufe >= 4; }).length + '</div></div>' +
+      '<div class="stat"><div class="l">Toilettengänge außerhalb</div><div class="v">' + wcAus +
+        ' <small>von ' + wcAll.length + '</small></div></div>' +
+      '<div class="stat"><div class="l">Spieleinheiten</div><div class="v">' + spiel + '</div></div>' +
+      '<div class="stat"><div class="l">Tage mit Trennung</div><div class="v">' +
+        days.filter(function (k) { return warAnDemTagGetrennt(k); }).length + '</div></div>' +
+    '</div></div>';
+
+  h += card('Eskalationsstufe im Zeitverlauf', 'Punkte: Tagesmittel. Linie: gleitendes 7-Tage-Mittel.',
+    lineChart({width: W, height: 200, x: days.map(function (k) { return fmtDateShort(dayStart(k)); }),
+      yMin: 1, yMax: 5, yTicks: [1, 2, 3, 4, 5],
+      series: [{n: 'Tagesmittel', c: 'var(--s9)', v: S.dayMean, kind: 'dots'},
+               {n: '7-Tage-Mittel', c: 'var(--e4)', v: S.roll, fmt: function (v) { return String(v).replace('.', ','); }}],
+      aria: 'Eskalationsstufe im Zeitverlauf'}) +
+    '<div class="legend"><span><i style="background:var(--s9);border-radius:50%"></i>Tagesmittel</span>' +
+    '<span><i style="background:var(--e4)"></i>7-Tage-Mittel</span></div>');
+
+  const hours = [];
+  for (let i = 0; i < 24; i++) hours.push(0);
+  konf.forEach(function (e) { hours[new Date(e.ts).getHours()]++; });
+  h += card('Konflikte nach Tageszeit', '',
+    columns(hours.map(function (v, i) {
+      return {l: i % 3 === 0 ? pad(i) : '', v: v, t: String(v), c: 'var(--e3)'};
+    }), {width: W, height: 150, everyLabel: true, axisLabel: 'Stunde', aria: 'Konflikte nach Tageszeit'}));
+
+  h += '<div class="pagebreak"></div>';
+  h += card('Konflikte nach Raum', '',
+    hBars(toItems(countBy(konf, function (e) { return e.raum; }), 'KONFLIKT', 'raum', 'var(--e3)', konf.length), {width: W}));
+  h += card('Konflikte nach Lage', 'Mehrfachauswahl.',
+    hBars(toItems(countBy(konf, function (e) { return e.lage; }), 'KONFLIKT', 'lage', 'var(--e3)', konf.length), {width: W}));
+  h += card('Vorzeichen bei der Katze', 'Mehrfachauswahl.',
+    hBars(toItems(countBy(konf, function (e) { return e.vorzeichenKatze; }), 'KONFLIKT', 'vorzeichenKatze', 'var(--s2)', konf.length), {width: W}));
+  h += card('Verhalten des Katers', 'Mehrfachauswahl.',
+    hBars(toItems(countBy(konf, function (e) { return e.verhaltenKater; }), 'KONFLIKT', 'verhaltenKater', 'var(--s1)', konf.length), {width: W}));
+  h += card('Menschliche Aktivität zum Konfliktzeitpunkt', 'Mehrfachauswahl.',
+    hBars(toItems(countBy(konf, function (e) { return e.menschlicheAktivitaet; }), 'KONFLIKT', 'menschlicheAktivitaet', 'var(--s7)', konf.length), {width: W}));
+
+  /* Konfliktliste */
+  h += '<div class="pagebreak"></div><div class="card"><h3>Alle Konflikte im Zeitraum</h3>' +
+    '<div class="sub">' + konf.length + ' Einträge, chronologisch.</div>' +
+    '<table style="width:100%;border-collapse:collapse;font-size:12px">' +
+    '<thead><tr><th style="text-align:left;padding:4px 6px 4px 0;border-bottom:1px solid var(--line)">Datum</th>' +
+    '<th style="text-align:left;padding:4px 6px 4px 0;border-bottom:1px solid var(--line)">Zeit</th>' +
+    '<th style="text-align:right;padding:4px 6px 4px 0;border-bottom:1px solid var(--line)">Stufe</th>' +
+    '<th style="text-align:left;padding:4px 0;border-bottom:1px solid var(--line)">Beschreibung</th></tr></thead><tbody>' +
+    (konf.length ? konf.map(function (e) {
+      return '<tr><td style="padding:4px 6px 4px 0;border-bottom:1px solid var(--line);white-space:nowrap">' + esc(fmtDate(e.ts)) + '</td>' +
+        '<td style="padding:4px 6px 4px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums">' + fmtTime(e.ts) + '</td>' +
+        '<td style="padding:4px 6px 4px 0;border-bottom:1px solid var(--line);text-align:right;font-weight:600">' +
+          (e.eskalationsstufe || '–') + '</td>' +
+        '<td style="padding:4px 0;border-bottom:1px solid var(--line)">' + esc(summaryOf(e)) + '</td></tr>';
+    }).join('') : '<tr><td colspan="4" style="padding:10px 0;color:var(--ink-3)">Keine Konflikte im Zeitraum.</td></tr>') +
+    '</tbody></table></div>';
+
+  h += '<div class="card"><h3>Eskalationsstufen</h3><div class="sub">Verwendete Skala.</div>' +
+    ESK.map(function (o) {
+      return '<div style="display:flex;gap:8px;align-items:baseline;padding:3px 0"><b style="width:16px;color:' +
+        escColor(o.v) + '">' + o.v + '</b><span>' + esc(o.l) + '</span></div>';
+    }).join('') + '</div>';
+
+  host.innerHTML = h;
+}
+
+/* ---------- 17. Export und Import ---------- */
+function download(name, mime, text) {
+  const blob = new Blob([text], {type: mime});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 400);
+}
+function csvCell(v) {
+  if (v == null) return '';
+  if (Array.isArray(v)) v = v.join('|');
+  if (typeof v === 'boolean') v = v ? 'ja' : 'nein';
+  const s = String(v);
+  return /[";\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function exportCsv() {
+  const base = ['id', 'datum', 'uhrzeit', 'zeitstempel_iso', 'typ', 'erfasstVon', 'notiz'];
+  const derived = ['abg_zeitSeitSpielKater_min', 'abg_zeitSeitSpielKatze_min',
+                   'abg_zeitSeitFuetterungKater_min', 'abg_zeitSeitFuetterungKatze_min',
+                   'abg_zeitSeitToilettenreinigung_min', 'abg_spieleinheitenAmTagBisDahin', 'abg_warAnDemTagGetrennt'];
+  const head = base.concat(CSV_FIELDS, ['ende_iso'], derived);
+  const mins = function (ms) { return ms == null ? '' : Math.round(ms / 60000); };
+  const rows = eventsSorted().map(function (e) {
+    const d = derivedFor(e.ts);
+    const row = [e.id, fmtDate(e.ts), fmtTime(e.ts), new Date(e.ts).toISOString(), e.typ, e.erfasstVon || '', e.notiz || ''];
+    CSV_FIELDS.forEach(function (k) { row.push(k === 'ende' ? '' : e[k]); });
+    row.push(e.ende ? new Date(e.ende).toISOString() : '');
+    row.push(mins(d.spielKater), mins(d.spielKatze), mins(d.futterKater), mins(d.futterKatze),
+             mins(d.reinigung), d.spieleHeute, d.getrennt ? 'ja' : 'nein');
+    return row;
+  });
+  const sep = ';';
+  const text = '\ufeff' + head.join(sep) + '\r\n' +
+    rows.map(function (r) { return r.map(csvCell).join(sep); }).join('\r\n') + '\r\n';
+  download('revier-ereignisse-' + dayKey(Date.now()) + '.csv', 'text/csv;charset=utf-8', text);
+}
+function exportJson() {
+  const out = {
+    app: 'revier', version: DATA.version || 1, appVersion: APP_VERSION,
+    exportedAt: new Date().toISOString(),
+    events: eventsSorted(), deleted: DATA.deleted || [], rev: DATA.rev || 0
+  };
+  download('revier-backup-' + dayKey(Date.now()) + '.json', 'application/json', JSON.stringify(out, null, 2));
+}
+function importJson(doc, mode) {
+  if (!doc || !Array.isArray(doc.events)) return false;
+  const incoming = doc.events.filter(function (e) { return e && e.id && e.ts && e.typ; });
+  if (mode === 'replace') {
+    DATA.events = sortEvents(incoming);
+    DATA.deleted = Array.isArray(doc.deleted) ? doc.deleted : [];
+  } else {
+    const have = evMap(DATA.events);
+    const gone = delMap(DATA.deleted);
+    incoming.forEach(function (e) {
+      if (have[e.id] || (e.id in gone)) return;
+      DATA.events.push(e);
+    });
+    DATA.events = sortEvents(DATA.events);
+  }
+  save();
+  return true;
+}
+
+/* ---------- 18. Ansichtswechsel und Verdrahtung ---------- */
+function renderAll() {
+  const v = $('#verTxt'), c = $('#cntTxt');
+  if (v) v.textContent = APP_VERSION;
+  if (c) c.textContent = DATA.events.length + ' Ereignisse';
+  const bp = $('#btnPerson');
+  if (bp) bp.textContent = person;
+  if (curView === 'erfassen') renderErfassen();
+  else if (curView === 'tag') renderTag();
+  else if (curView === 'auswertung') renderAnalysis();
+  else if (curView === 'bericht') renderReport();
+}
+function setView(name) {
+  curView = name;
+  $$('.view').forEach(function (s) { s.classList.toggle('active', s.id === 'v-' + name); });
+  $$('nav.bottom button, .tabs button').forEach(function (b) {
+    b.setAttribute('aria-current', b.getAttribute('data-view') === name ? 'true' : 'false');
+  });
+  window.scrollTo(0, 0);
+  renderAll();
+}
+function applyTheme() {
+  if (theme === 'auto') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', theme);
+  const b = $('#mTheme');
+  if (b) b.innerHTML = '<span class="ic">&#9681;</span>Darstellung: ' +
+    (theme === 'auto' ? 'Automatisch' : theme === 'light' ? 'Hell' : 'Dunkel');
+  const mt = document.querySelector('meta[name=theme-color]');
+  if (mt) mt.setAttribute('content', theme === 'dark' ? '#0f0e11' : '#5b3752');
+}
+function openOvl(id) { $(id).classList.add('open'); document.body.style.overflow = 'hidden'; }
+function closeOvl(id) { $(id).classList.remove('open'); document.body.style.overflow = ''; }
+
+function showTip(txt, x, y) {
+  if (!tipEl) return;
+  tipEl.textContent = txt;
+  tipEl.classList.add('on');
+  const r = tipEl.getBoundingClientRect();
+  let left = x + 12, top = y - r.height - 12;
+  if (left + r.width > window.innerWidth - 8) left = Math.max(8, x - r.width - 12);
+  if (top < 8) top = y + 18;
+  tipEl.style.left = left + 'px';
+  tipEl.style.top = top + 'px';
+}
+function hideTip() { if (tipEl) tipEl.classList.remove('on'); }
+
+let tipTimer = null;
+function wireTips() {
+  document.addEventListener('pointerover', function (ev) {
+    if (ev.pointerType === 'touch') return;
+    const t = ev.target.closest ? ev.target.closest('[data-tip]') : null;
+    if (!t) { hideTip(); return; }
+    showTip(t.getAttribute('data-tip'), ev.clientX, ev.clientY);
+  });
+  document.addEventListener('pointermove', function (ev) {
+    if (ev.pointerType === 'touch') return;
+    const t = ev.target.closest ? ev.target.closest('[data-tip]') : null;
+    if (t && tipEl.classList.contains('on')) showTip(t.getAttribute('data-tip'), ev.clientX, ev.clientY);
+  });
+  document.addEventListener('pointerout', function (ev) {
+    if (ev.pointerType === 'touch') return;
+    if (!ev.relatedTarget || !ev.relatedTarget.closest || !ev.relatedTarget.closest('[data-tip]')) hideTip();
+  });
+  /* Touch: antippen zeigt den Wert, wenn dahinter kein Ereignis zum Öffnen liegt */
+  document.addEventListener('click', function (ev) {
+    const t = ev.target.closest ? ev.target.closest('[data-tip]') : null;
+    if (!t) { hideTip(); return; }
+    if (t.closest('[data-open]')) return;
+    showTip(t.getAttribute('data-tip'), ev.clientX || 20, ev.clientY || 60);
+    if (tipTimer) clearTimeout(tipTimer);
+    tipTimer = setTimeout(hideTip, 2800);
+  });
+}
+
+function wire() {
+  $$('nav.bottom button, .tabs button').forEach(function (b) {
+    b.addEventListener('click', function () { setView(b.getAttribute('data-view')); });
+  });
+
+  $('#btnKonflikt').addEventListener('click', function () {
+    const e = createEvent('KONFLIKT', Date.now());
+    save();
+    openForm(e.id);
+  });
+  $$('[data-new]').forEach(function (b) {
+    b.addEventListener('click', function () { newEvent(b.getAttribute('data-new')); });
+  });
+
+  document.addEventListener('click', function (ev) {
+    const t = ev.target.closest ? ev.target.closest('[data-open]') : null;
+    if (t) openForm(t.getAttribute('data-open'));
+  });
+
+  $('#formClose').addEventListener('click', function () { closeForm(true); });
+  $('#formSave').addEventListener('click', function () { closeForm(true); });
+  $('#formDelete').addEventListener('click', function () {
+    if (!editId) return;
+    if (!window.confirm('Dieses Ereignis löschen?')) return;
+    const id = editId;
+    $('#ovlForm').classList.remove('open');
+    document.body.style.overflow = '';
+    editId = null; editType = null; editVals = {};
+    deleteEvent(id);
+  });
+  $('#ovlForm').addEventListener('click', function (ev) {
+    if (ev.target === ev.currentTarget) closeForm(true);
+  });
+
+  $('#btnPerson').addEventListener('click', function () {
+    person = person === 'A' ? 'B' : 'A';
+    lsSet(LS_PERSON, person);
+    const sel = $('#cloudPerson'); if (sel) sel.value = person;
+    renderAll();
+  });
+
+  $('#btnMenu').addEventListener('click', function () { openOvl('#ovlMenu'); });
+  $('#menuClose').addEventListener('click', function () { closeOvl('#ovlMenu'); });
+  $('#ovlMenu').addEventListener('click', function (ev) { if (ev.target === ev.currentTarget) closeOvl('#ovlMenu'); });
+  $('#mCloud').addEventListener('click', function () {
+    closeOvl('#ovlMenu');
+    $('#cloudSecret').value = secret;
+    $('#cloudPerson').value = person;
+    $('#cloudInfo').textContent = secret
+      ? 'Verbunden mit ' + KV_PATH + ' · Stand ' + (syncMeta.rev || 0) + (syncMeta.dirty ? ' · lokale Änderungen offen' : '')
+      : 'Noch kein Schlüssel hinterlegt. Ohne Schlüssel arbeitet die App rein lokal.';
+    openOvl('#ovlCloud');
+  });
+  $('#mSyncNow').addEventListener('click', function () { closeOvl('#ovlMenu'); sync('manuell'); });
+  $('#mCsv').addEventListener('click', function () { closeOvl('#ovlMenu'); exportCsv(); });
+  $('#mJson').addEventListener('click', function () { closeOvl('#ovlMenu'); exportJson(); });
+  $('#mImport').addEventListener('click', function () {
+    closeOvl('#ovlMenu');
+    importDoc = null;
+    $('#impFile').value = '';
+    $('#impInfo').textContent = 'Noch keine Datei gewählt.';
+    $('#impMerge').disabled = true; $('#impReplace').disabled = true;
+    openOvl('#ovlImport');
+  });
+  $('#mTheme').addEventListener('click', function () {
+    theme = theme === 'auto' ? 'light' : theme === 'light' ? 'dark' : 'auto';
+    lsSet(LS_THEME, theme);
+    applyTheme();
+    renderAll();
+  });
+
+  $('#cloudClose').addEventListener('click', function () { closeOvl('#ovlCloud'); });
+  $('#ovlCloud').addEventListener('click', function (ev) { if (ev.target === ev.currentTarget) closeOvl('#ovlCloud'); });
+  $('#cloudEye').addEventListener('click', function () {
+    const i = $('#cloudSecret');
+    i.type = i.type === 'password' ? 'text' : 'password';
+  });
+  $('#cloudSave').addEventListener('click', function () {
+    secret = $('#cloudSecret').value.trim();
+    lsSet(LS_SECRET, secret);
+    person = $('#cloudPerson').value;
+    lsSet(LS_PERSON, person);
+    closeOvl('#ovlCloud');
+    renderAll();
+    if (secret) sync('Schlüssel gespeichert'); else setSync('idle', 'lokal');
+  });
+  $('#cloudForget').addEventListener('click', function () {
+    secret = '';
+    lsSet(LS_SECRET, '');
+    $('#cloudSecret').value = '';
+    setSync('idle', 'lokal');
+    closeOvl('#ovlCloud');
+  });
+
+  $('#impClose').addEventListener('click', function () { closeOvl('#ovlImport'); });
+  $('#ovlImport').addEventListener('click', function (ev) { if (ev.target === ev.currentTarget) closeOvl('#ovlImport'); });
+  $('#impFile').addEventListener('change', function () {
+    const f = this.files && this.files[0];
+    if (!f) return;
+    const fr = new FileReader();
+    fr.onload = function () {
+      try {
+        const d = JSON.parse(String(fr.result));
+        if (!d || !Array.isArray(d.events)) throw new Error('Format');
+        importDoc = d;
+        const have = evMap(DATA.events);
+        const neu = d.events.filter(function (e) { return e && e.id && !have[e.id]; }).length;
+        $('#impInfo').textContent = d.events.length + ' Ereignisse in der Datei, davon ' + neu +
+          ' hier unbekannt. Lokal vorhanden: ' + DATA.events.length + '.';
+        $('#impMerge').disabled = false; $('#impReplace').disabled = false;
+      } catch (e) {
+        importDoc = null;
+        $('#impInfo').textContent = 'Datei nicht lesbar oder kein Revier-Backup.';
+        $('#impMerge').disabled = true; $('#impReplace').disabled = true;
+      }
+    };
+    fr.readAsText(f);
+  });
+  $('#impMerge').addEventListener('click', function () {
+    if (importJson(importDoc, 'merge')) { closeOvl('#ovlImport'); }
+  });
+  $('#impReplace').addEventListener('click', function () {
+    if (!window.confirm('Alle Daten auf diesem Gerät durch das Backup ersetzen?')) return;
+    if (importJson(importDoc, 'replace')) { closeOvl('#ovlImport'); }
+  });
+
+  $('#dayPrev').addEventListener('click', function () {
+    curDay = dayKey(dayStart(curDay) - 86400000); renderTag();
+  });
+  $('#dayNext').addEventListener('click', function () {
+    curDay = dayKey(dayStart(curDay) + 86400000); renderTag();
+  });
+  $('#dayPick').addEventListener('change', function () {
+    if (this.value) { curDay = this.value; renderTag(); }
+  });
+
+  $('#rangeSel').addEventListener('change', function () {
+    const custom = this.value === 'custom';
+    $('#rangeFrom').hidden = !custom; $('#rangeTo').hidden = !custom;
+    if (custom && !$('#rangeFrom').value) {
+      const evs = eventsSorted();
+      $('#rangeFrom').value = evs.length ? dayKey(evs[0].ts) : dayKey(Date.now());
+      $('#rangeTo').value = dayKey(Date.now());
+    }
+    renderAnalysis();
+  });
+  $('#rangeFrom').addEventListener('change', renderAnalysis);
+  $('#rangeTo').addEventListener('change', renderAnalysis);
+
+  $('#repBuild').addEventListener('click', renderReport);
+  $('#repPrint').addEventListener('click', function () { renderReport(); setTimeout(function () { window.print(); }, 120); });
+  $('#syncChip').addEventListener('click', function () { sync('Chip'); });
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Escape') return;
+    if ($('#ovlForm').classList.contains('open')) closeForm(true);
+    else ['#ovlMenu', '#ovlCloud', '#ovlImport'].forEach(function (id) {
+      if ($(id).classList.contains('open')) closeOvl(id);
+    });
+  });
+
+  let rt = null;
+  window.addEventListener('resize', function () {
+    if (rt) clearTimeout(rt);
+    rt = setTimeout(function () { rt = null; renderAll(); }, 220);
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') sync('sichtbar');
+    else flush();
+  });
+  window.addEventListener('pagehide', flush);
+  window.addEventListener('online', function () { sync('online'); });
+  window.addEventListener('offline', function () { setSync('idle', 'offline'); });
+}
+
+/* ---------- 19. Start ---------- */
+function init() {
+  tipEl = $('#tip');
+  loadLocal();
+  applyTheme();
+  curDay = dayKey(Date.now());
+  const evs = eventsSorted();
+  $('#repFrom').value = evs.length ? dayKey(evs[0].ts) : dayKey(Date.now());
+  $('#repTo').value = dayKey(Date.now());
+  if (!getBase()) setBase(DATA);
+  wire();
+  wireTips();
+  setSync(secret ? 'busy' : 'idle', secret ? 'Sync …' : 'lokal');
+  renderAll();
+  if (secret) sync('Start');
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+
+/* Für die Testsuite */
+if (typeof window !== 'undefined') {
+  window.__revier = {
+    get DATA() { return DATA; },
+    get syncMeta() { return syncMeta; },
+    set secret(v) { secret = v; },
+    get secret() { return secret; },
+    mergeData: mergeData, sync: sync, save: save, createEvent: createEvent,
+    deleteEvent: deleteEvent, isComplete: isComplete, derivedFor: derivedFor,
+    exportCsvText: null, setBase: setBase, getBase: getBase, uid: uid,
+    openForm: openForm, closeForm: closeForm, renderAll: renderAll, setView: setView,
+    zeitSeitLetztemSpiel: zeitSeitLetztemSpiel, warAnDemTagGetrennt: warAnDemTagGetrennt,
+    anzahlSpieleinheitenAmTagBisDahin: anzahlSpieleinheitenAmTagBisDahin,
+    escalationSeries: escalationSeries, weekKey: weekKey, importJson: importJson,
+    summaryOf: summaryOf, flush: flush, APP_VERSION: APP_VERSION
+  };
+}
+</script>
+</body>
+</html>
